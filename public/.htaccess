@@ -1,0 +1,7 @@
+# Apache (WampServer) : toute URL qui n'est pas un vrai fichier passe par index.php
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
