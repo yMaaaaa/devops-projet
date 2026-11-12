@@ -65,3 +65,4 @@ INSERT INTO user (nom, prenom, mdp, role, projet) VALUES
 INSERT INTO ideaCard (libelle, description, user) VALUES
   ('Idée 1', 'Description de la première idée.', 1),
   ('Idée 2', 'Description de la deuxième idée.', 2);
+  
