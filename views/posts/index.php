@@ -50,7 +50,7 @@ $createUrl = '/posts/create' . ($projetActif ? '?projet=' . $projetActif->getId(
     <p class="muted">Aucun post ne correspond à ces critères.</p>
 <?php endif; ?>
 
-<div class="grid">
+<div class="post-list">
     <?php foreach ($posts as $post): ?>
         <?= View::partial('partials/post_card', ['post' => $post]) ?>
     <?php endforeach; ?>

@@ -23,7 +23,7 @@ use App\Core\View;
         <?php if ($posts === []): ?>
             <p class="muted">Aucun post pour ce projet.</p>
         <?php endif; ?>
-        <div class="grid">
+        <div class="post-list">
             <?php foreach ($posts as $post): ?>
                 <?= View::partial('partials/post_card', ['post' => $post]) ?>
             <?php endforeach; ?>

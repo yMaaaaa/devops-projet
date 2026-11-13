@@ -3,9 +3,11 @@
 use App\Core\Auth;
 use App\Core\Env;
 use App\Core\Session;
+use App\Core\View;
 
 /** @var string $content  HTML de la vue, injecté par View::render() */
 /** @var string|null $title */
+/** @var array|null $navBar  données de la barre verticale (App\Core\NavBar), null si déconnecté */
 
 $appName = Env::get('APP_NAME', 'Ludik Serious');
 ?>
@@ -32,23 +34,25 @@ $appName = Env::get('APP_NAME', 'Ludik Serious');
                 <a href="<?= e(url('/posts')) ?>">Posts</a>
                 <a href="<?= e(url('/projets')) ?>">Projets</a>
                 <a class="btn btn--secondary btn--sm" href="<?= e(url('/posts/create')) ?>">+ Nouveau post</a>
-                <span class="nav__user"><?= e(Auth::name()) ?> · <?= e(Auth::role()?->label()) ?></span>
-                <form method="post" action="<?= e(url('/logout')) ?>" class="inline">
-                    <?= csrf_field() ?>
-                    <button type="submit" class="link">Déconnexion</button>
-                </form>
+                <a class="nav__user" href="<?= e(url('/profil')) ?>"><?= e(Auth::name()) ?> · <?= e(Auth::role()?->label()) ?></a>
             </nav>
         <?php endif; ?>
     </div>
 </header>
 
-<main class="container">
-    <?php foreach (Session::pullFlashes() as $flash): ?>
-        <div class="alert alert--<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
-    <?php endforeach; ?>
+<div class="container<?= !empty($navBar) ? ' app-layout' : '' ?>">
+    <?php if (!empty($navBar)): ?>
+        <?= View::partial('partials/navBar', $navBar) ?>
+    <?php endif; ?>
 
-    <?= $content ?>
-</main>
+    <main class="app-main">
+        <?php foreach (Session::pullFlashes() as $flash): ?>
+            <div class="alert alert--<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
+        <?php endforeach; ?>
+
+        <?= $content ?>
+    </main>
+</div>
 
 <footer class="footer container">
     <?= e($appName) ?> — les idées de l'équipe, au même endroit

@@ -52,6 +52,7 @@ final class Router
             'title'   => 'Page introuvable',
             'code'    => 404,
             'message' => "La page demandée n'existe pas.",
+            'navBar'  => NavBar::data(),
         ]);
     }
 

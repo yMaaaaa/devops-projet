@@ -11,9 +11,10 @@ use App\Model\Enum\Role;
  */
 abstract class Controller
 {
+    /** Rend une vue ; la barre de navigation verticale est ajoutée automatiquement. */
     protected function render(string $view, array $data = []): void
     {
-        View::render($view, $data);
+        View::render($view, $data + ['navBar' => NavBar::data()]);
     }
 
     protected function redirect(string $path): never
@@ -66,7 +67,7 @@ abstract class Controller
     protected function abort(int $code, string $message = 'Une erreur est survenue.'): never
     {
         http_response_code($code);
-        View::render('errors/error', [
+        $this->render('errors/error', [
             'title'   => 'Erreur ' . $code,
             'code'    => $code,
             'message' => $message,

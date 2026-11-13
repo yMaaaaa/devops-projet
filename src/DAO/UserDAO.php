@@ -62,10 +62,11 @@ class UserDAO extends AbstractDAO
         );
     }
 
-    public function emailExists(string $email): bool
+    /** @param int|null $exceptId id à ignorer (l'utilisateur qui modifie son propre email) */
+    public function emailExists(string $email, ?int $exceptId = null): bool
     {
-        $stmt = $this->db()->prepare('SELECT 1 FROM `user` WHERE email = :email');
-        $stmt->execute(['email' => mb_strtolower(trim($email))]);
+        $stmt = $this->db()->prepare('SELECT 1 FROM `user` WHERE email = :email AND id <> :except');
+        $stmt->execute(['email' => mb_strtolower(trim($email)), 'except' => $exceptId ?? 0]);
 
         return $stmt->fetchColumn() !== false;
     }

@@ -6,6 +6,7 @@ use App\Controller\AuthController;
 use App\Controller\CommentaireController;
 use App\Controller\HomeController;
 use App\Controller\PostController;
+use App\Controller\ProfilController;
 use App\Controller\ProjetController;
 use App\Core\Router;
 
@@ -24,6 +25,11 @@ return static function (Router $router): void {
     $router->get('/register', [AuthController::class, 'showRegister']);
     $router->post('/register', [AuthController::class, 'register']);
     $router->post('/logout', [AuthController::class, 'logout']);
+
+    // Profil de l'utilisateur connecté
+    $router->get('/profil', [ProfilController::class, 'show']);
+    $router->post('/profil', [ProfilController::class, 'update']);
+    $router->post('/profil/password', [ProfilController::class, 'updatePassword']);
 
     // Posts
     $router->get('/posts', [PostController::class, 'index']);
