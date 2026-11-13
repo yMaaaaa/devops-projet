@@ -1,167 +1,151 @@
-# Ludik & Serious — architecture MVC + DAO
+# 💡 Ludik Serious
 
-Petit réseau de discussion (posts, commentaires, recherche, historique, profil) en **PHP natif**, sans framework,
-organisé selon le modèle **MVC** (Modèle - Vue - Contrôleur) avec une couche **DAO** (Data Access Object)
-pour tout l'accès à la base de données.
+Application web de **centralisation des idées des employés** d'une entreprise créative :
+chaque utilisateur publie des posts (idées), les commente et consulte les projets de l'équipe.
 
-## Structure du projet
+Stack : **PHP 8.2+ natif** (sans framework) · **MySQL / MariaDB** via **PDO** · autoload **Composer** (PSR-4).
+
+---
+
+## Architecture MVC / DAO
 
 ```
-devops-projet-thomas/
+Navigateur
+    │  HTTP
+    ▼
+index.php ──► public/index.php ──► Router ──► Controller ──► DAO ──► MySQL
+ (racine)      (front controller)   (routes)     │    ▲        │  (PDO)
+                                                 │    └────────┘ renvoie des Modèles (entités)
+                                                 ▼
+                                               View  ──► HTML
+```
+
+| Couche | Dossier | Rôle | Ne doit PAS |
+|---|---|---|---|
+| **Model** | `src/Model/` | Entités métier (`User`, `Projet`, `Post`, `Commentaire`) + règles métier simples (`Post::isEditableBy()`, `User::checkPassword()`), enum `Role`. | Contenir du SQL ou du HTML. |
+| **DAO** | `src/DAO/` | Accès aux données : requêtes SQL, conversion ligne SQL ⇄ objet (`hydrate()` / `toRow()`). Un DAO par table. | Connaître HTTP, la session ou les vues. |
+| **View** | `views/` | Templates PHP qui affichent les données reçues (toujours échappées avec `e()`). | Requêter la base ou modifier des données. |
+| **Controller** | `src/Controller/` | Reçoit la requête, vérifie les droits/CSRF, valide les saisies, appelle les DAO puis choisit la vue ou la redirection. | Écrire du SQL. |
+| **Core** | `src/Core/` | Socle technique : `Router`, `View`, `Database` (singleton PDO), `Session`, `Auth`, `Env`, `Controller` de base. | — |
+
+### Le pattern DAO
+
+```
+DAOInterface            findById() · findAll() · save() · delete()
+    ▲
+AbstractDAO             implémentation générique + helpers (fetchAll, fetchOne, execute…)
+    ▲                   méthodes abstraites : getTable(), getEntityClass(), hydrate(), insert(), update()
+    ├── UserDAO         + findByLogin("nom.prenom"), findByNomPrenom(), emailExists(), findByProjet()
+    ├── ProjetDAO
+    ├── PostDAO         + search(mot-clé, projet, tri), findByUser(), countByProjet(), delete() avec ses commentaires
+    └── CommentaireDAO  + findByPost()
+```
+
+- `save()` fait un `INSERT` si l'entité n'a pas d'id, sinon un `UPDATE`.
+- Toutes les requêtes sont **préparées** (protection contre l'injection SQL).
+- La connexion PDO peut être **injectée** dans le constructeur d'un DAO (utile pour les tests), sinon elle est récupérée à la demande via `Database::getConnection()`.
+
+### Arborescence
+
+```
+├── index.php               point d'entrée racine (php -S localhost:8000 index.php)
 ├── config/
-│   └── env.php                 # Paramètres de l'environnement (moteur de BDD, identifiants…)
-├── core/                       # Classes techniques communes
-│   ├── Database.php            # Connexion PDO unique (singleton) : SQLite, MySQL ou mémoire
-│   ├── MemoryDatabase.php      # Fausse base en mémoire (mode démo / secours sans pdo_sqlite)
-│   ├── Router.php              # Associe une URL + méthode HTTP à une action de contrôleur
-│   ├── Controller.php          # Contrôleur de base : render, redirect, requireLogin, CSRF, flash
-│   ├── Session.php             # Démarrage / destruction de la session
-│   └── helpers.php             # Fonctions pour les vues : e(), url(), asset(), formatDate()…
-├── models/                     # ENTITÉS : de simples objets métier, sans SQL
-│   ├── User.php
-│   ├── Post.php
-│   ├── Comment.php
-│   └── HistoryEntry.php
-├── dao/                        # DAO : le SEUL endroit où l'on écrit du SQL
-│   ├── DAO.php                 # Classe mère (récupère la connexion)
-│   ├── UserDAO.php
-│   ├── PostDAO.php
-│   ├── CommentDAO.php
-│   └── HistoryDAO.php
-├── controllers/                # Reçoivent la requête, appellent les DAO, choisissent la vue
-│   ├── HomeController.php
-│   ├── AuthController.php
-│   ├── PostController.php
-│   ├── SearchController.php
-│   ├── HistoryController.php
-│   ├── ProfileController.php
-│   └── ErrorController.php
-├── views/                      # Uniquement de l'affichage HTML
-│   ├── partials/               # head.php, header.php (navigation), footer.php
-│   ├── home/index.php
-│   ├── auth/login.php
-│   ├── posts/index.php
-│   ├── search/index.php
-│   ├── history/index.php
-│   ├── profile/edit.php
-│   └── errors/404.php
-├── public/                     # Seul dossier qui devrait être exposé sur le web
-│   ├── index.php               # Point d'entrée unique (front controller) + déclaration des routes
-│   ├── .htaccess               # Réécriture d'URL pour Apache (WampServer)
-│   └── assets/                 # css/, js/, img/
-├── sql/
-│   ├── database.sql            # Création de la base MySQL + données de démo
-│   └── extension_xss.sql       # Script du TP XSS (base « bibliotheque »), conservé tel quel
-├── storage/                    # Fichier SQLite (créé automatiquement)
-└── index.php                   # Redirige vers public/
+│   ├── config.php          configuration (lue depuis .env)
+│   └── routes.php          table de routage URL → Contrôleur::action
+├── database/
+│   ├── schema.sql          création de la base ludik_serious
+│   └── seed.sql            données de test
+├── public/                 seul dossier servi au navigateur
+│   ├── index.php           front controller
+│   └── assets/css/app.css
+├── src/
+│   ├── Core/               Router, View, Database, Session, Auth, Env, Controller
+│   ├── Model/              Entity, User, Projet, Post, Commentaire, Enum/Role
+│   ├── DAO/                DAOInterface, AbstractDAO, *DAO
+│   ├── Controller/         Home, Auth, Post, Commentaire, Projet
+│   └── helpers.php         e(), url(), csrf_field(), format_date()
+└── views/
+    ├── layout/ partials/
+    └── home/ auth/ posts/ projets/ errors/
 ```
 
-## Le principe MVC + DAO
+### Modèle de données
 
 ```
-Navigateur ──► public/index.php ──► Router ──► Contrôleur ──► DAO ──► Base de données
-                                                   │            │
-                                                   │            └─► renvoie des objets du Modèle (Post, User…)
-                                                   ▼
-                                                  Vue (HTML) ◄── reçoit les objets déjà préparés
+        ┌──────────── 1───n ───────────┐
+        │                              ▼
+projet 1───n user 1───n post      (post.projet : chaque post est rattaché à un projet)
+               │          │ 1
+               │ 1        │
+               n          n
+             commentaire ─┘
 ```
 
-| Couche | Dossier | Rôle | Exemple |
-|---|---|---|---|
-| **Modèle** (entité) | `models/` | Représente une donnée métier, avec ses getters. Ne sait rien de la base ni de l'affichage. | `Post`, `User` |
-| **DAO** | `dao/` | Lit et écrit en base (requêtes SQL préparées via PDO) et transforme chaque ligne en objet du modèle. | `PostDAO::findRecent()` renvoie un tableau de `Post` |
-| **Contrôleur** | `controllers/` | Reçoit la requête, vérifie les droits / le CSRF, valide les champs, appelle les DAO, choisit la vue. | `PostController::store()` |
-| **Vue** | `views/` | Affiche les données reçues. Aucune requête SQL, aucune logique métier. | `views/posts/index.php` |
-| **Routeur** | `core/Router.php` | Fait le lien entre une URL et une méthode de contrôleur. | `GET /posts` → `PostController::index()` |
+> Base créée avant l'ajout de `post.projet` ? Exécuter une fois
+> `database/migrations/001_post_projet.sql` (les posts existants sont rattachés au projet de leur auteur).
 
-### Pourquoi un DAO en plus du modèle ?
+---
 
-Dans l'exemple mvc-app, `ProductModelDAO` mélange les deux rôles dans `models/`. Ici on les sépare :
+## Installation
 
-- **l'entité** (`models/Post.php`) décrit *ce qu'est* un post ;
-- **le DAO** (`dao/PostDAO.php`) sait *comment* le lire ou l'enregistrer.
-
-Conséquences :
-
-- tout le SQL est rangé au même endroit : changer de moteur (SQLite → MySQL) ou corriger une requête ne touche que `dao/` ;
-- les contrôleurs et les vues manipulent des objets (`$post->getTitle()`) et non des tableaux SQL (`$post['title']`) ;
-- un DAO peut recevoir une autre connexion dans son constructeur (`new PostDAO($pdoDeTest)`), ce qui facilite les tests.
-
-Exemple, publication d'un post dans `PostController::store()` :
-
-```php
-$this->postDAO->insert(new Post($this->currentUserId(), $title, $content));
-```
-
-### Namespaces
-
-| Namespace | Classes |
-|---|---|
-| `App\Core` | `Router`, `Controller`, `Database`, `Session`, `MemoryPDO` |
-| `App\Models` | `User`, `Post`, `Comment`, `HistoryEntry` |
-| `App\Dao` | `DAO`, `UserDAO`, `PostDAO`, `CommentDAO`, `HistoryDAO` |
-| `App\Controllers` | `HomeController`, `AuthController`, `PostController`, … |
-
-Comme dans mvc-app : `use` crée un raccourci vers le nom complet d'une classe, `require_once` charge réellement le fichier
-(pas d'autoloader Composer).
-
-## Routes
-
-| Méthode | URL | Contrôleur → action | Connexion requise |
-|---|---|---|---|
-| GET | `/` | `HomeController::index` | non |
-| GET / POST | `/login` | `AuthController::showLogin` / `login` | non |
-| GET | `/logout` | `AuthController::logout` | non |
-| GET / POST | `/posts` | `PostController::index` / `store` | oui |
-| GET | `/search?q=…` | `SearchController::index` | non |
-| GET | `/history` | `HistoryController::index` | oui |
-| GET / POST | `/profile` | `ProfileController::edit` / `update` | oui |
-
-Les URL sont générées dans les vues avec `url('/posts')` : elles fonctionnent que le site soit servi
-depuis `/`, `/public` ou un sous-dossier de Wamp.
-
-## Base de données
-
-Le moteur se choisit dans `config/env.php` (ou par variable d'environnement `DB_DRIVER`) :
-
-- `sqlite` (par défaut) : rien à installer, le fichier `storage/ludik_serious.sqlite` est créé avec les tables et les données de démo au premier lancement ;
-- `mysql` : importer `sql/database.sql` dans phpMyAdmin puis renseigner les identifiants dans `config/env.php` ;
-- `memory` : base factice réinitialisée à chaque requête (démo uniquement). Elle est aussi utilisée automatiquement si l'extension `pdo_sqlite` est absente.
-
-Compte de démo : **demo / demo123**.
-
-## Lancement
-
-### Serveur PHP intégré (recommandé)
+Prérequis : PHP ≥ 8.2 avec `pdo_mysql`, Composer, MySQL 8 ou MariaDB (XAMPP, WAMP…).
 
 ```bash
-php -S localhost:8000 -t public
+composer install
 ```
-
-Puis ouvrir http://localhost:8000
-
-Variante identique à mvc-app (serveur lancé à la racine du projet) :
 
 ```bash
-php -S localhost:8000
+copy .env.example .env
 ```
 
-Puis ouvrir http://localhost:8000 (redirection automatique vers http://localhost:8000/public/).
+Adapter `DB_USER` / `DB_PASSWORD` dans `.env`, puis créer la base
+(ou importer les deux fichiers via phpMyAdmin, dans cet ordre) :
 
-### WampServer
+```bash
+mysql -u root -p --default-character-set=utf8mb4 -e "source database/schema.sql"
+```
 
-1. Copier le dossier dans `www/`.
-2. Vérifier que le module Apache `rewrite_module` est activé (icône Wamp → Apache → Modules).
-3. Ouvrir http://localhost/devops-projet-thomas/ (redirection vers `public/`).
+```bash
+mysql -u root -p --default-character-set=utf8mb4 -e "source database/seed.sql"
+```
 
-Idéalement, créer un VirtualHost dont la racine est le dossier `public/` : le code source n'est alors plus accessible depuis le navigateur.
-Sinon, le `.htaccess` racine bloque l'accès direct à `config/`, `core/`, `dao/`, `storage/`…
+Lancer le serveur puis ouvrir http://localhost:8000 :
 
-## Sécurité conservée
+```bash
+composer serve
+```
 
-- Requêtes préparées partout (protection injection SQL).
-- Échappement systématique dans les vues avec `e()` (protection XSS).
-- Jeton CSRF sur tous les formulaires POST.
-- Mots de passe hachés (`password_hash` / `password_verify`), régénération de l'ID de session à la connexion.
-- Cookie de session `HttpOnly` + `SameSite=Lax`.
-- Le champ « site web » du profil n'accepte que des liens `http://` ou `https://`.
+> `composer serve` = `php -S localhost:8000 index.php` depuis la racine.
+> Avec XAMPP/WAMP, placer le projet dans `htdocs` et renseigner `APP_BASE_PATH=/DevOps-MVC-DAO` dans `.env`.
+
+### Comptes de test
+
+Connexion avec l'identifiant **nom.prenom** (insensible à la casse et aux accents).
+
+| Identifiant | Mot de passe | Rôle |
+|---|---|---|
+| dupont.jean | motdepasse1 | Gérant (peut modifier/supprimer tous les posts et commentaires) |
+| martin.sophie | motdepasse2 | Utilisateur |
+| durand.paul | motdepasse3 | Responsable Produit |
+
+---
+
+## Fonctionnalités
+
+- Inscription (nom, prénom, email, projet) / connexion `nom.prenom` / déconnexion
+- Mots de passe hachés (bcrypt), session régénérée à la connexion
+- Accueil : barre latérale avec le nombre de posts / utilisateurs / projets et la liste des projets
+  (un clic ouvre `/posts?projet=ID`, la liste des posts filtrée sur ce projet)
+- Posts : chaque post est rattaché à un projet ; liste avec recherche, filtre par projet, tri ;
+  création, modification, suppression (auteur ou gérant)
+- Commentaires sur les posts
+- Projets : liste, membres et posts de chaque projet
+- Protection CSRF sur tous les formulaires, échappement XSS dans les vues
+
+## Ajouter une fonctionnalité (exemple : les tags)
+
+1. **Modèle** : créer `src/Model/Tag.php` (étend `Entity`).
+2. **DAO** : créer `src/DAO/TagDAO.php` (étend `AbstractDAO`) + la table dans `schema.sql`.
+3. **Contrôleur** : créer `src/Controller/TagController.php` (étend `Core\Controller`).
+4. **Routes** : déclarer les URL dans `config/routes.php`.
+5. **Vues** : ajouter les templates dans `views/tags/`.

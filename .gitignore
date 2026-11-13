@@ -1,2 +1,5 @@
-storage/*.sqlite
-.DS_Store
+/vendor/
+.env
+.idea/
+.vscode/
+*.log

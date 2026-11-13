@@ -1,76 +1,57 @@
 <?php
-/**
- * views/posts/index.php
- * @var \App\Models\Post[] $posts
- * @var string $error
- * @var string $oldTitle
- * @var string $oldContent
- */
-$titre = 'Posts';
-require __DIR__ . '/../partials/head.php';
-require __DIR__ . '/../partials/header.php';
+
+use App\Core\View;
+
+/** @var \App\Model\Post[] $posts */
+/** @var \App\Model\Projet[] $projets */
+/** @var array{q:string, projet:string, sort:string} $filters */
+/** @var \App\Model\Projet|null $projetActif */
+
+$createUrl = '/posts/create' . ($projetActif ? '?projet=' . $projetActif->getId() : '');
 ?>
+<div class="page-header">
+    <h1>
+        <?= $projetActif ? 'Posts · ' . e($projetActif->getTitre()) : 'Tous les posts' ?>
+        <span class="muted">(<?= count($posts) ?>)</span>
+    </h1>
+    <a class="btn btn--primary" href="<?= e(url($createUrl)) ?>">+ Nouveau post</a>
+</div>
 
-    <main class="page-shell">
-        <section class="content-layout">
-            <div class="feed">
-                <div class="meta-row">
-                    <h1>Créer et voir les posts</h1>
-                </div>
+<?php if ($projetActif): ?>
+    <p class="filter-banner">
+        Filtré sur le projet <strong><?= e($projetActif->getTitre()) ?></strong>
+        <?php if ($projetActif->getEquipe()): ?>· <?= e($projetActif->getEquipe()) ?><?php endif; ?>
+        — <a href="<?= e(url('/posts')) ?>">voir tous les posts</a>
+    </p>
+<?php endif; ?>
 
-                <?php foreach ($posts as $post): ?>
-                    <article class="post-item" id="post-<?= (int) $post->getId() ?>">
-                        <div class="meta-row">
-                            <strong><?= e($post->getUsername()) ?></strong>
-                            <span><?= formatDate($post->getCreatedAt()) ?></span>
-                        </div>
-                        <h2 class="post-title"><?= e($post->getTitle()) ?></h2>
-                        <p class="post-body"><?= e($post->getContent()) ?></p>
-                        <div class="post-actions">
-                            <span class="tag blue"><?= $post->getCommentsCount() ?> commentaires</span>
-                        </div>
+<form method="get" action="<?= e(url('/posts')) ?>" class="filters card">
+    <input type="search" name="q" placeholder="Rechercher…" value="<?= e($filters['q']) ?>">
 
-                        <?php if ($post->getComments()): ?>
-                            <div class="comment-list">
-                                <?php foreach ($post->getComments() as $comment): ?>
-                                    <div class="comment-item">
-                                        <div class="meta-row">
-                                            <strong><?= e($comment->getUsername()) ?></strong>
-                                            <span><?= formatDate($comment->getCreatedAt()) ?></span>
-                                        </div>
-                                        <p class="post-body"><?= e($comment->getContent()) ?></p>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        <?php endif; ?>
-                    </article>
-                <?php endforeach; ?>
-            </div>
+    <select name="projet">
+        <option value="">Tous les projets</option>
+        <?php foreach ($projets as $projet): ?>
+            <option value="<?= $projet->getId() ?>" <?= $filters['projet'] === (string) $projet->getId() ? 'selected' : '' ?>>
+                <?= e($projet->getTitre()) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
 
-            <aside class="sidebar">
-                <h2>Publier un post</h2>
+    <select name="sort">
+        <option value="recent" <?= $filters['sort'] === 'recent' ? 'selected' : '' ?>>Plus récents</option>
+        <option value="oldest" <?= $filters['sort'] === 'oldest' ? 'selected' : '' ?>>Plus anciens</option>
+        <option value="commentes" <?= $filters['sort'] === 'commentes' ? 'selected' : '' ?>>Plus commentés</option>
+    </select>
 
-                <?php if ($error !== ''): ?>
-                    <div class="alert error"><?= e($error) ?></div>
-                <?php endif; ?>
+    <button type="submit" class="btn">Filtrer</button>
+</form>
 
-                <form method="post" action="<?= url('/posts') ?>" class="form-grid">
-                    <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
-                    <label>
-                        Titre
-                        <input type="text" name="title" maxlength="120" value="<?= e($oldTitle) ?>" required>
-                    </label>
-                    <label>
-                        Contenu
-                        <textarea name="content" minlength="10" required><?= e($oldContent) ?></textarea>
-                    </label>
-                    <div class="form-footer">
-                        <span class="tag orange">Placeholder</span>
-                        <button type="submit" class="primary-btn">Publier</button>
-                    </div>
-                </form>
-            </aside>
-        </section>
-    </main>
+<?php if ($posts === []): ?>
+    <p class="muted">Aucun post ne correspond à ces critères.</p>
+<?php endif; ?>
 
-<?php require __DIR__ . '/../partials/footer.php'; ?>
+<div class="grid">
+    <?php foreach ($posts as $post): ?>
+        <?= View::partial('partials/post_card', ['post' => $post]) ?>
+    <?php endforeach; ?>
+</div>

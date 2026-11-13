@@ -1,53 +1,58 @@
 <?php
-// public/index.php
-// Point d'entrée UNIQUE de l'application (front controller) :
-// toutes les URL arrivent ici, puis le routeur appelle le bon contrôleur.
+
+/**
+ * Front controller : point d'entrée UNIQUE de l'application.
+ * Toutes les requêtes HTTP passent par ce fichier, qui démarre l'app
+ * puis délègue au routeur le choix du contrôleur à exécuter.
+ */
 
 declare(strict_types=1);
 
-use App\Controllers\AuthController;
-use App\Controllers\ErrorController;
-use App\Controllers\HistoryController;
-use App\Controllers\HomeController;
-use App\Controllers\PostController;
-use App\Controllers\ProfileController;
-use App\Controllers\SearchController;
+use App\Core\Database;
+use App\Core\Env;
 use App\Core\Router;
 use App\Core\Session;
+use App\Core\View;
 
-require_once __DIR__ . '/../core/helpers.php';
-require_once __DIR__ . '/../core/Session.php';
-require_once __DIR__ . '/../core/Router.php';
-require_once __DIR__ . '/../controllers/HomeController.php';
-require_once __DIR__ . '/../controllers/AuthController.php';
-require_once __DIR__ . '/../controllers/PostController.php';
-require_once __DIR__ . '/../controllers/SearchController.php';
-require_once __DIR__ . '/../controllers/HistoryController.php';
-require_once __DIR__ . '/../controllers/ProfileController.php';
-require_once __DIR__ . '/../controllers/ErrorController.php';
+define('BASE_PATH', dirname(__DIR__));
 
+$autoload = BASE_PATH . '/vendor/autoload.php';
+if (!is_file($autoload)) {
+    http_response_code(500);
+    exit('Dépendances absentes : lancez "composer install" à la racine du projet.');
+}
+require $autoload;
+
+// 1. Configuration
+Env::load(BASE_PATH . '/.env');
+$config = require BASE_PATH . '/config/config.php';
+
+ini_set('display_errors', $config['app']['debug'] ? '1' : '0');
+error_reporting(E_ALL);
+
+// 2. Services
 Session::start();
+Database::configure($config['db']);
+View::setPath(BASE_PATH . '/views');
 
-$router = new Router();
+// 3. Routage
+$router = new Router($config['app']['base_path']);
+(require BASE_PATH . '/config/routes.php')($router);
 
-// Définition des routes : méthode HTTP, URL, contrôleur, action
-$router->add('GET',  '/',         HomeController::class,    'index');
+try {
+    $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
+} catch (Throwable $e) {
+    error_log((string) $e);
+    http_response_code(500);
 
-$router->add('GET',  '/login',    AuthController::class,    'showLogin');
-$router->add('POST', '/login',    AuthController::class,    'login');
-$router->add('GET',  '/logout',   AuthController::class,    'logout');
+    $message = $e instanceof PDOException
+        ? 'Impossible de joindre la base de données.'
+        : 'Une erreur interne est survenue.';
 
-$router->add('GET',  '/posts',    PostController::class,    'index');
-$router->add('POST', '/posts',    PostController::class,    'store');
-
-$router->add('GET',  '/search',   SearchController::class,  'index');
-
-$router->add('GET',  '/history',  HistoryController::class, 'index');
-
-$router->add('GET',  '/profile',  ProfileController::class, 'edit');
-$router->add('POST', '/profile',  ProfileController::class, 'update');
-
-// Aucune route ne correspond : page 404
-$router->setNotFound(ErrorController::class, 'notFound');
-
-$router->dispatch();
+    View::render('errors/error', [
+        'title'   => 'Erreur serveur',
+        'code'    => 500,
+        'message' => $message,
+        'debug'   => $config['app']['debug'] ? (string) $e : null,
+    ]);
+}

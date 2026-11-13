@@ -1,44 +1,27 @@
 <?php
-/**
- * views/auth/login.php (page sans barre de navigation)
- * @var string $error
- */
-$titre = 'Connexion';
-require __DIR__ . '/../partials/head.php';
+/** @var string $login */
+/** @var string|null $error */
 ?>
-    <div class="auth-layout">
-        <div class="auth-card">
-            <div class="auth-brand">
-                <a href="<?= url('/') ?>" aria-label="Retour à l'accueil">
-                    <img src="<?= asset('img/ludik-serious-mark.svg') ?>" alt="Logo Ludik & Serious">
-                </a>
-            </div>
+<section class="auth card">
+    <img class="auth__logo" src="<?= e(url('/assets/img/ludik-serious-mark.svg')) ?>" alt="Ludik Serious">
+    <h1>Connexion</h1>
 
-            <h1 style="text-align: center; margin-bottom: 20px;">Connexion</h1>
+    <?php if ($error): ?>
+        <div class="alert alert--error"><?= e($error) ?></div>
+    <?php endif; ?>
 
-            <?php if ($error !== ''): ?>
-                <div class="alert error"><?= e($error) ?></div>
-            <?php endif; ?>
+    <form method="post" action="<?= e(url('/login')) ?>" class="form">
+        <?= csrf_field() ?>
+        <label>Identifiant
+            <input type="text" name="login" value="<?= e($login) ?>" placeholder="nom.prenom"
+                   autocomplete="username" required autofocus>
+            <small class="muted">Format : nom.prenom (ex : dupont.jean)</small>
+        </label>
+        <label>Mot de passe
+            <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="btn btn--primary">Se connecter</button>
+    </form>
 
-            <form method="post" action="<?= url('/login') ?>" novalidate>
-                <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
-                <div class="input-row">
-                    <label for="username">Identifiant</label>
-                    <input id="username" name="username" type="text" value="" required>
-                </div>
-
-                <div class="input-row">
-                    <label for="password">Mot de passe</label>
-                    <input id="password" name="password" type="password" required>
-                </div>
-
-                <button type="submit" class="primary-btn" style="width: 100%;">Se connecter</button>
-            </form>
-
-            <p style="text-align: center; margin-top: 18px; color: var(--muted);">
-                Démo : <strong>demo</strong> / <strong>demo123</strong>
-            </p>
-        </div>
-    </div>
-</body>
-</html>
+    <p class="muted">Pas encore de compte ? <a href="<?= e(url('/register')) ?>">Créer un compte</a></p>
+</section>

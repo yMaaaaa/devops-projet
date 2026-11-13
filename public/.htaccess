@@ -1,4 +1,5 @@
-# Apache (WampServer) : toute URL qui n'est pas un vrai fichier passe par index.php
+# Apache (XAMPP / WAMP) : redirige toutes les requêtes vers le front controller,
+# sauf les fichiers existants (CSS, JS, images).
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{REQUEST_FILENAME} !-f

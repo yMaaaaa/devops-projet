@@ -1,0 +1,26 @@
+{
+    "name": "devops/ideahub",
+    "description": "IdeaHub - application web de centralisation des idées des employés (architecture MVC/DAO)",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    },
+    "scripts": {
+        "serve": "php -S localhost:8000 index.php"
+    },
+    "config": {
+        "process-timeout": 0,
+        "sort-packages": true
+    }
+}
