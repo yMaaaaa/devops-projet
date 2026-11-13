@@ -1,55 +1,77 @@
--- ============================================================
---  Ludik & Serious - base MySQL / MariaDB (WampServer)
---  À utiliser avec DB_DRIVER = 'mysql' dans config/env.php
---  (en SQLite, les tables sont créées automatiquement)
--- ============================================================
+DROP TABLE IF EXISTS commentaire;
+DROP TABLE IF EXISTS poste;
+DROP TABLE IF EXISTS user;
+DROP TABLE IF EXISTS projet;
 
 CREATE DATABASE IF NOT EXISTS ludik_serious CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE ludik_serious;
+-- Table projet
+CREATE TABLE projet (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titre VARCHAR(50) NOT NULL,
+  description VARCHAR(100),
+  equipe VARCHAR(100),
+  nbMembres INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) NOT NULL UNIQUE,
-    email VARCHAR(190) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    avatar VARCHAR(255) NOT NULL DEFAULT 'default.png',
-    bio TEXT NULL,
-    website VARCHAR(255) NOT NULL DEFAULT '',
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+-- Table user
+CREATE TABLE user (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nom VARCHAR(30) NOT NULL,
+  prenom VARCHAR(30) NOT NULL,
+  mdp VARCHAR(12) NOT NULL,
+  role ENUM(
+    'Utilisateur',
+    'Gérant',
+    'Cybersécurité',
+    'Consultant Juridique',
+    'Responsable Produit',
+    'Responsable Expérimentation',
+    'Responsable Technique'
+  ) NOT NULL DEFAULT 'Utilisateur',
+  projet INT NULL,
+  FOREIGN KEY (projet) REFERENCES projet(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS posts (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    title VARCHAR(120) NOT NULL,
-    content TEXT NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_posts_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+-- Table poste (H07-T1)
+CREATE TABLE post (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titre VARCHAR(50) NOT NULL,   -- titre du poste
+  description VARCHAR(100),
+  dateDePublication DATETIME DEFAULT CURRENT_TIMESTAMP,
+  user INT NOT NULL,
+  FOREIGN KEY (user) REFERENCES user(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS comments (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    post_id INT NOT NULL,
-    user_id INT NOT NULL,
-    content TEXT NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_comments_post FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-    CONSTRAINT fk_comments_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+-- Table commentaire
+CREATE TABLE commentaire (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  contenu TEXT NOT NULL,
+  dateDePublication DATETIME DEFAULT CURRENT_TIMESTAMP,
+  user INT NOT NULL,
+  post INT NOT NULL,
+  FOREIGN KEY (user) REFERENCES user(id),
+  FOREIGN KEY (post) REFERENCES post(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Données de démo (mot de passe : demo123). Les dates sont stockées en UTC.
-INSERT INTO users (id, username, email, password_hash, avatar, bio, website) VALUES
-(1, 'demo', 'demo@ludik-serious.local',
- '$2y$10$6Ohj6G4aFL3lERHYClVWj.q6yxbiXGyF7k5z1oU/2TUIxCVWC2DBO',
- 'default.png',
- 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at eleifend nulla.',
- 'https://example.com');
+-- Données de test - projet
+INSERT INTO projet (nom, titre, equipe, nbMembres) VALUES
+  ('Projet A', 'Premier projet de test', 'Équipe Alpha', 2),
+  ('Projet B', 'Deuxième projet de test', 'Équipe Beta', 1);
 
-INSERT INTO posts (id, user_id, title, content, created_at) VALUES
-(1, 1, 'Lorem ipsum : première publication',
- 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer et arcu sed risus tristique rutrum sed nec nisl. Suspendisse potenti.',
- UTC_TIMESTAMP());
+-- Données de test - user
+INSERT INTO user (nom, prenom, mdp, role, projet) VALUES
+  ('Dupont', 'Jean', 'motdepasse1', 'Gérant', 1),
+  ('Martin', 'Sophie', 'motdepasse2', 'Utilisateur', 1),
+  ('Durand', 'Paul', 'motdepasse3', 'Responsable Prod', 2);
 
-INSERT INTO comments (post_id, user_id, content, created_at) VALUES
-(1, 1, 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc eros magna, volutpat quis laoreet in, iaculis in tortor.',
- UTC_TIMESTAMP());
+-- Données de test - poste
+INSERT INTO post (titre, description, user) VALUES
+  ('Poste 1', 'Description du premier poste.', 1),
+  ('Poste 2', 'Description du deuxième poste.', 2);
+
+-- Données de test - commentaire
+INSERT INTO commentaire (contenu, user, post) VALUES
+  ('Super idée, à creuser !', 2, 1),
+  ('Je suis d''accord, à voir avec l''équipe.', 3, 1),
+  ('Intéressant, mais à préciser.', 1, 2);
