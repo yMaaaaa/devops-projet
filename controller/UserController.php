@@ -33,7 +33,7 @@ class UserController extends Controller {
             $morceaux = explode('.', $identifiant, 2);
             $user = null;
             if (count($morceaux) === 2 && $morceaux[0] !== '' && $morceaux[1] !== '') {
-                $user = $this->userDAO->findByNomPrenom($morceaux[0], $morceaux[1]);
+                $user = $this->userDAO->findByNomAndPrenom($morceaux[0], $morceaux[1]);
             }
 
             $hash = $user?->getMdp() ?? self::HASH_FACTICE;
@@ -53,7 +53,7 @@ class UserController extends Controller {
             $erreurs[] = "Identifiant ou mot de passe incorrect.";
         }
 
-        $this->render('user/login', [
+        $this->render('login', [
             'erreurs'     => $erreurs,
             'identifiant' => $identifiant,
         ]);
@@ -107,7 +107,7 @@ class UserController extends Controller {
                         Role::UTILISATEUR,
                     );
 
-                    if ($this->userDAO->findByNomPrenom($user->getNom(), $user->getPrenom()) !== null) {
+                    if ($this->userDAO->findByNomAndPrenom($user->getNom(), $user->getPrenom()) !== null) {
                         $erreurs[] = "Un compte existe déjà pour ce nom et ce prénom.";
                     }
                     if ($this->userDAO->emailExiste($user->getEmail())) {
@@ -132,7 +132,7 @@ class UserController extends Controller {
             }
         }
 
-        $this->render('user/register', [
+        $this->render('register', [
             'erreurs' => $erreurs,
             'valeurs' => $valeurs,
         ]);

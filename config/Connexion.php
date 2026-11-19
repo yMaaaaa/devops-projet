@@ -23,11 +23,27 @@ class Connexion {
     }
 
     private static function creerConnexion(): PDO {
-        $fichierEnv = __DIR__ . '/../.env';
-        $env = is_readable($fichierEnv) ? parse_ini_file($fichierEnv) : false;
+        $fichierEnv = dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env';
 
+        if (!file_exists($fichierEnv)) {
+            throw new RuntimeException(
+                "Fichier .env introuvable. Il doit se trouver ici : $fichierEnv "
+                . "(attention sous Windows : le fichier ne doit pas s'appeler .env.txt)"
+            );
+        }
+        // On essaie directement d'ouvrir le fichier, sans is_readable() :
+        // sous Windows, is_readable() renvoie parfois false sur un lecteur réseau
+        // (ex : H: au lycée) ou un dossier OneDrive alors que la lecture fonctionne.
+        $contenu = @file_get_contents($fichierEnv);
+        if ($contenu === false) {
+            $erreur = error_get_last()['message'] ?? 'raison inconnue';
+            throw new RuntimeException("Le fichier .env existe mais ne peut pas être ouvert : $erreur");
+        }
+
+        $env = parse_ini_string($contenu);
         if ($env === false) {
-            throw new RuntimeException("Impossible de lire le fichier de configuration .env");
+            $erreur = error_get_last()['message'] ?? 'format invalide';
+            throw new RuntimeException("Le fichier .env est mal écrit : $erreur");
         }
 
         $server   = $env['SRVNAME'] ?? 'localhost';

@@ -36,7 +36,7 @@ abstract class Controller {
 
     /**
      * Affiche une vue du dossier view/ en lui passant des variables.
-     * Exemple : $this->render('post/show', ['post' => $post]);
+     * Exemple : $this->render('createPost', ['erreurs' => $erreurs]);
      * Toutes les vues reçoivent aussi $utilisateurConnecte et $csrfToken.
      */
     protected function render(string $vue, array $donnees = []): void {

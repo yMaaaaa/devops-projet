@@ -1,35 +1,41 @@
-
 <?php
 
+require_once __DIR__ . '/../config/Connexion.php';
 require_once __DIR__ . '/../model/User.php';
 
 class UserDAO
 {
     private PDO $pdo;
 
-    public function __construct(PDO $pdo)
+    // Le PDO est optionnel : sans paramètre, on utilise la connexion commune
+    public function __construct(?PDO $pdo = null)
     {
-        $this->pdo = $pdo;
+        $this->pdo = $pdo ?? Connexion::getPdo();
     }
 
-    // Créer un utilisateur
+    // Créer un utilisateur (l'id généré est ensuite mis dans l'objet User)
     public function ajouter(User $user): bool
     {
-        $sql = "INSERT INTO `user` (nom, prenom, email, mdp, role, projet)
-                VALUES (:nom, :prenom, :email, :mdp, :role, :projet)";
+        $sql = "INSERT INTO `user` (nom, prenom, email, mdp, role)
+                VALUES (:nom, :prenom, :email, :mdp, :role)";
 
         $stmt = $this->pdo->prepare($sql);
 
-        return $stmt->execute([
-            'nom' => $user->getNom(),
+        $ok = $stmt->execute([
+            'nom'    => $user->getNom(),
             'prenom' => $user->getPrenom(),
-            'email' => $user->getEmail(),
-            'mdp' => $user->getMdp(),
-            'role' => $user->getRole(),
-            'projet' => $user->getProjet()
+            'email'  => $user->getEmail(),
+            'mdp'    => $user->getMdp(),
+            'role'   => $user->getRole()->value,
         ]);
+
+        if ($ok) {
+            $user->setId((int) $this->pdo->lastInsertId());
+        }
+        return $ok;
     }
 
+    // Trouver un utilisateur par son id
     public function findById(int $id): ?User
     {
         $stmt = $this->pdo->prepare("SELECT * FROM `user` WHERE id = :id");
@@ -39,55 +45,33 @@ class UserDAO
         return $donnees === false ? null : $this->creerUser($donnees);
     }
 
+    // Trouver un utilisateur par son identifiant de connexion (nom + prénom)
     public function findByNomAndPrenom(string $nom, string $prenom): ?User
     {
-        $sql = "SELECT * FROM `user` WHERE nom = :nom AND prenom = :prenom";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([
-            'nom' => $nom,
-            'prenom' => $prenom
-        ]);
+        $stmt = $this->pdo->prepare("SELECT * FROM `user` WHERE nom = :nom AND prenom = :prenom");
+        $stmt->execute(['nom' => $nom, 'prenom' => $prenom]);
         $donnees = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($donnees === false) {
-            return null;
-        }
+        return $donnees === false ? null : $this->creerUser($donnees);
+    }
 
-        // Utilisation de la structure de création d'objet présente dans getAll()
-        return new User(
-            (int) $donnees['id'],
-            $donnees['nom'],
-            $donnees['prenom'],
-            $donnees['email'],
-            $donnees['mdp'],
-            $donnees['role'],
-            $donnees['projet'] !== null ? (int) $donnees['projet'] : 0
-        );
+    // Vérifier si un email est déjà utilisé
+    public function emailExiste(string $email): bool
+    {
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM `user` WHERE email = :email");
+        $stmt->execute(['email' => $email]);
+        return (int) $stmt->fetchColumn() > 0;
     }
 
     // Voir tous les utilisateurs
     public function getAll(): array
     {
-        $sql = "SELECT * FROM `user`";
-
-        $stmt = $this->pdo->query($sql);
+        $stmt = $this->pdo->query("SELECT * FROM `user` ORDER BY nom, prenom");
 
         $utilisateurs = [];
-
         while ($donnees = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $utilisateurs[] = new User(
-                (int) $donnees['id'],
-                $donnees['nom'],
-                $donnees['prenom'],
-                $donnees['email'],
-                $donnees['mdp'],
-                $donnees['role'],
-                $donnees['projet'] !== null
-                    ? (int) $donnees['projet']
-                    : null
-            );
+            $utilisateurs[] = $this->creerUser($donnees);
         }
-
         return $utilisateurs;
     }
 
@@ -99,30 +83,39 @@ class UserDAO
                     prenom = :prenom,
                     email = :email,
                     mdp = :mdp,
-                    role = :role,
-                    projet = :projet
+                    role = :role
                 WHERE id = :id";
 
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
-            'nom' => $user->getNom(),
+            'nom'    => $user->getNom(),
             'prenom' => $user->getPrenom(),
-            'email' => $user->getEmail(),
-            'mdp' => $user->getMdp(),
-            'role' => $user->getRole(),
-            'projet' => $user->getProjet(),
-            'id' => $user->getId()
+            'email'  => $user->getEmail(),
+            'mdp'    => $user->getMdp(),
+            'role'   => $user->getRole()->value,
+            'id'     => $user->getId(),
         ]);
     }
 
     // Supprimer un utilisateur
+    // Attention : échoue si l'utilisateur a encore des posts (clé étrangère post.user)
     public function supprimer(int $id): bool
     {
-        $sql = "DELETE FROM `user` WHERE id = :id";
-
-        $stmt = $this->pdo->prepare($sql);
-
+        $stmt = $this->pdo->prepare("DELETE FROM `user` WHERE id = :id");
         return $stmt->execute(['id' => $id]);
+    }
+
+    // Transforme une ligne de la base en objet User
+    private function creerUser(array $donnees): User
+    {
+        return new User(
+            (int) $donnees['id'],
+            $donnees['nom'],
+            $donnees['prenom'],
+            $donnees['email'],
+            $donnees['mdp'],
+            $donnees['role'],
+        );
     }
 }
