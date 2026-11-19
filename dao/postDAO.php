@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/Connexion.php';
-require_once __DIR__ . '/../model/Post.php';
+require_once __DIR__ . '/../model/post.php';
 require_once __DIR__ . '/UserDAO.php';    // à adapter selon l'emplacement réel
 
 class PostDAO {
