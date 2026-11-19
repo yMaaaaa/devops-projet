@@ -8,7 +8,7 @@ USE ludik_serious;
 DROP TABLE IF EXISTS commentaire;
 DROP TABLE IF EXISTS post;
 DROP TABLE IF EXISTS user;
-DROP TABLE IF EXISTS projet;   -- supprime l'ancienne table projet si elle existe encore
+DROP TABLE IF EXISTS projet;   -- supprime l'ancienne table projet si elle existe encore (plus utilisée en v1)
 
 -- Table user
 CREATE TABLE user (
@@ -38,15 +38,4 @@ CREATE TABLE post (
   user INT NOT NULL,
   projet VARCHAR(50) NOT NULL,  -- nom du projet saisi librement par l'utilisateur
   FOREIGN KEY (user) REFERENCES user(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Table commentaire
-CREATE TABLE commentaire (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  contenu TEXT NOT NULL,
-  dateDePublication DATETIME DEFAULT CURRENT_TIMESTAMP,
-  user INT NOT NULL,
-  post INT NOT NULL,
-  FOREIGN KEY (user) REFERENCES user(id),
-  FOREIGN KEY (post) REFERENCES post(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
