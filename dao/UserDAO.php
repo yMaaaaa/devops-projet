@@ -30,6 +30,15 @@ class UserDAO
         ]);
     }
 
+    public function findById(int $id): ?User
+    {
+        $stmt = $this->pdo->prepare("SELECT * FROM `user` WHERE id = :id");
+        $stmt->execute(['id' => $id]);
+        $donnees = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $donnees === false ? null : $this->creerUser($donnees);
+    }
+
     // Voir tous les utilisateurs
     public function getAll(): array
     {
