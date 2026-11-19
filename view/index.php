@@ -69,6 +69,49 @@
             margin-top: 3rem;
             border-top: 1px solid #ddd;
         }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-mint);
+            color: var(--primary-blue);
+        }
+
+        .btn-primary:hover {
+            background-color: #12b076;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #06182c;
+            transform: translateY(-1px);
+        }
+
+        .btn-accent {
+            background-color: var(--accent-orange);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background-color: #d98628;
+            transform: translateY(-1px);
+        }
     </style>
 </head>
 <body>
@@ -76,6 +119,7 @@
     <header>
         <h1>Ludik & Serious</h1>
         <p>Sensibilisation aux opportunités et aux dangers du numérique</p>
+        <a href="./login.php" class="btn btn-primary">Me connecter</a>
     </header>
 
     <div class="container">
