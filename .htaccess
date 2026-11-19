@@ -1,7 +1,0 @@
-# Apache (XAMPP / WAMP) quand le projet est servi depuis sa racine :
-# toutes les requêtes passent par index.php, qui ne sert que le contenu de public/.
-# => .env, config/, src/, database/... ne sont jamais accessibles.
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteRule ^ index.php [QSA,L]
-</IfModule>
