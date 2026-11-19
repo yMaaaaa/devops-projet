@@ -7,9 +7,10 @@ class UserDAO
 {
     private PDO $pdo;
 
-    public function __construct(PDO $pdo)
+public function __construct(?PDO $pdo = null)
     {
-        $this->pdo = $pdo;
+        // Si aucun pdo n'est fourni, on récupère celui du singleton Connexion
+        $this->pdo = $pdo ?? Connexion::getPdo();
     }
 
     // Créer un utilisateur
@@ -30,13 +31,25 @@ class UserDAO
         ]);
     }
 
-    public function findById(int $id): ?User
+public function findById(int $id): ?User
     {
         $stmt = $this->pdo->prepare("SELECT * FROM `user` WHERE id = :id");
         $stmt->execute(['id' => $id]);
         $donnees = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return $donnees === false ? null : $this->creerUser($donnees);
+        if ($donnees === false) {
+            return null;
+        }
+
+        return new User(
+            (int) $donnees['id'],
+            $donnees['nom'],
+            $donnees['prenom'],
+            $donnees['email'],
+            $donnees['mdp'],
+            $donnees['role'],
+            $donnees['projet'] !== null ? (int) $donnees['projet'] : 0
+        );
     }
 
     public function findByNomAndPrenom(string $nom, string $prenom): ?User

@@ -1,18 +1,11 @@
 <?php
 /**
  * Gestion de la connexion à la base de données.
- *
- * Utilisation dans un DAO :
- *   $this->pdo = Connexion::getPdo();
- *
- * La connexion n'est créée qu'une seule fois (singleton) puis réutilisée
- * par tous les DAO pendant la requête.
  */
 class Connexion {
 
     private static ?PDO $pdo = null;
 
-    // Empêche de faire "new Connexion()" : on passe toujours par getPdo()
     private function __construct() {}
 
     public static function getPdo(): PDO {
@@ -23,15 +16,43 @@ class Connexion {
     }
 
     private static function creerConnexion(): PDO {
-        $fichierEnv = __DIR__ . '/../.env';
-        $env = is_readable($fichierEnv) ? parse_ini_file($fichierEnv) : false;
+        // Chemins possibles incluant le chemin absolu direct sur ton disque
+        $cheminsPossibles = [
+            'H:\1. sio2\AP\devopsprojettrue\devops-projet\.env', // Chemin absolu direct (le plus sûr)
+            __DIR__ . '/../.env',                                // Depuis config/ vers la racine
+            dirname(__DIR__) . '/.env',                          // Racine du projet
+            getcwd() . '/.env'                                   // Répertoire courant
+        ];
 
-        if ($env === false) {
-            throw new RuntimeException("Impossible de lire le fichier de configuration .env");
+        $fichierEnv = null;
+        foreach ($cheminsPossibles as $chemin) {
+            // On vérifie si le fichier existe (file_exists est plus souple que is_readable sur certains serveurs Windows)
+            if (file_exists($chemin)) {
+                $fichierEnv = $chemin;
+                break;
+            }
+        }
+
+        if ($fichierEnv === null) {
+            throw new RuntimeException("Impossible de trouver le fichier .env. Vérifie qu'il est bien à la racine de devops-projet.");
+        }
+
+        // Lecture ligne par ligne du fichier .env
+        $env = [];
+        $lines = file($fichierEnv, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '' || str_starts_with($line, '#') || str_starts_with($line, ';')) {
+                continue;
+            }
+            if (str_contains($line, '=')) {
+                list($name, $value) = explode('=', $line, 2);
+                $env[trim($name)] = trim(trim($value), '"\'');
+            }
         }
 
         $server   = $env['SRVNAME'] ?? 'localhost';
-        $dbname   = $env['DBNAME'] ?? '';
+        $dbname   = $env['DBNAME'] ?? 'ludik_serious';
         $user     = $env['USR'] ?? 'root';
         $password = $env['PWD'] ?? '';
         $charset  = $env['CHARSET'] ?? 'utf8mb4';
@@ -40,14 +61,13 @@ class Connexion {
 
         try {
             return new PDO($dsn, $user, $password, [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION, // erreurs SQL -> exceptions
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,       // tableaux associatifs par défaut
-                PDO::ATTR_EMULATE_PREPARES   => false,                  // vraies requêtes préparées
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
             ]);
         } catch (PDOException $e) {
-            // Le détail (hôte, utilisateur...) va dans les logs, pas à l'écran
             error_log("Erreur de connexion à la base : " . $e->getMessage());
-            throw new RuntimeException("Connexion à la base de données impossible.", 0, $e);
+            throw new RuntimeException("Connexion à la base de données impossible : " . $e->getMessage());
         }
     }
 }

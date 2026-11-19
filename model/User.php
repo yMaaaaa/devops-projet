@@ -1,15 +1,5 @@
 <?php
 
-    enum Role : string {
-    case UTILISATEUR = 'Utilisateur';
-    case GERANT = 'Gérant';
-    case CYBERSECURITE = 'Cybersécurité';
-    case CONSULTANT_JURIDIQUE = 'Consultant Juridique';
-    case RESPONSABLE_PRODUIT = 'Responsable Produit';
-    case RESPONSABLE_EXPERIMENTATION = 'Responsable Expérimentation';
-    case RESPONSABLE_TECHNIQUE = 'Responsable Technique';
-    }
-
 class User {
     // Attributs
     private int $id;
@@ -17,7 +7,7 @@ class User {
     private string $prenom;
     private string $email;
     private string $mdp;
-    private Role $role;
+    private string $role;
     private int $projet;
 
     // Constructeur

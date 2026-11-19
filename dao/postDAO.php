@@ -14,6 +14,37 @@ class PostDAO {
     }
 
     /**
+     * Récupère tous les posts de la base de données.
+     * Retourne un tableau d'objets Post.
+     */
+    public function findAll(): array {
+        $sql = "SELECT id, titre, description, dateDePublication, user, projet
+                FROM post
+                ORDER BY dateDePublication DESC";
+
+        $stmt = $this->pdo->query($sql);
+        $posts = [];
+
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            // Récupération de l'objet User associé grâce au UserDAO
+            $user = $this->userDAO->findById((int) $row['user']);
+
+            if ($user !== null) {
+                $posts[] = new Post(
+                    titre: $row['titre'],
+                    user: $user,
+                    projet: $row['projet'],
+                    description: $row['description'],
+                    dateDePublication: new DateTimeImmutable($row['dateDePublication']),
+                    id: (int) $row['id']
+                );
+            }
+        }
+
+        return $posts;
+    }
+
+    /**
      * Récupère un post par son id.
      * Retourne un objet Post, ou null si aucun post ne correspond.
      */
