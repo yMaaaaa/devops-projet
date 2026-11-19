@@ -39,6 +39,32 @@ class UserDAO
         return $donnees === false ? null : $this->creerUser($donnees);
     }
 
+    public function findByNomAndPrenom(string $nom, string $prenom): ?User
+    {
+        $sql = "SELECT * FROM `user` WHERE nom = :nom AND prenom = :prenom";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            'nom' => $nom,
+            'prenom' => $prenom
+        ]);
+        $donnees = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($donnees === false) {
+            return null;
+        }
+
+        // Utilisation de la structure de création d'objet présente dans getAll()
+        return new User(
+            (int) $donnees['id'],
+            $donnees['nom'],
+            $donnees['prenom'],
+            $donnees['email'],
+            $donnees['mdp'],
+            $donnees['role'],
+            $donnees['projet'] !== null ? (int) $donnees['projet'] : 0
+        );
+    }
+
     // Voir tous les utilisateurs
     public function getAll(): array
     {
