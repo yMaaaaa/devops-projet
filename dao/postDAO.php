@@ -77,6 +77,18 @@ class PostDAO {
     }
 
     /**
+     * Supprime un post par son id.
+     * Retourne true si un post a bien été supprimé.
+     */
+    public function supprimer(int $id): bool {
+        $stmt = $this->pdo->prepare("DELETE FROM post WHERE id = :id");
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
      * Transforme une ligne de la base en objet Post.
      * La FK user est transformée en objet User grâce au UserDAO.
      * Retourne null si l'auteur n'existe plus (ne devrait pas arriver grâce à la FK).

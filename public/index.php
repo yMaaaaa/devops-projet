@@ -6,6 +6,7 @@
  * et l'action à exécuter à partir de l'URL :
  *   index.php                                    -> page d'accueil (fil d'actualité)
  *   index.php?controller=post&action=create      -> formulaire de création d'un post
+ *   index.php?controller=post&action=delete      -> suppression d'un post (POST)
  *   index.php?controller=user&action=login       -> connexion
  *   index.php?controller=user&action=register    -> création de compte
  *   index.php?controller=user&action=logout      -> déconnexion (POST)
@@ -26,7 +27,7 @@ date_default_timezone_set('Europe/Paris');
 // Seules ces combinaisons peuvent être appelées depuis l'URL.
 $routes = [
     'home' => ['index'],
-    'post' => ['create'],
+    'post' => ['create', 'delete'],
     'user' => ['login', 'register', 'logout'],
 ];
 

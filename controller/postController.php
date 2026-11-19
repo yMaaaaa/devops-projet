@@ -67,4 +67,47 @@ class PostController extends Controller {
             'valeurs' => $valeurs,
         ]);
     }
+
+    /**
+     * Supprime un post. Seul l'auteur du post peut le supprimer.
+     * Uniquement en POST avec le jeton CSRF (un simple lien ne doit jamais supprimer quelque chose).
+     * URL : index.php?controller=post&action=delete  (id du post envoyé dans le formulaire)
+     */
+    public function delete(): void {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirection('index.php');
+        }
+
+        if (!$this->jetonCsrfValide($_POST['csrf_token'] ?? '')) {
+            $this->erreur(403, "Requête invalide, veuillez recharger la page.");
+            return;
+        }
+
+        $user = $this->getUtilisateurConnecte();
+        if ($user === null) {
+            $this->redirection('index.php?controller=user&action=login');
+        }
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        if ($id === null || $id === false || $id <= 0) {
+            $this->erreur(400, "Identifiant de post invalide.");
+            return;
+        }
+
+        $post = $this->postDAO->findById($id);
+        if ($post === null) {
+            $this->erreur(404, "Ce post n'existe pas.");
+            return;
+        }
+
+        // Vérification côté serveur : cacher le bouton dans la vue ne suffit pas,
+        // n'importe qui peut envoyer la requête à la main.
+        if ($post->getUser()->getId() !== $user->getId()) {
+            $this->erreur(403, "Vous ne pouvez supprimer que vos propres posts.");
+            return;
+        }
+
+        $this->postDAO->supprimer($id);
+        $this->redirection('index.php');
+    }
 }

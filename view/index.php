@@ -163,6 +163,25 @@
             margin: 0;
         }
 
+        .form-supprimer {
+            margin: 0.75rem 0 0;
+            text-align: right;
+        }
+
+        .btn-danger {
+            background-color: transparent;
+            color: #C0392B;
+            border: 2px solid #C0392B;
+            padding: 0.4rem 0.9rem;
+            font-size: 0.85rem;
+            font-family: inherit;
+        }
+
+        .btn-danger:hover {
+            background-color: #C0392B;
+            color: white;
+        }
+
         .user-actions button.btn {
             font-family: inherit;
         }
@@ -217,6 +236,16 @@
                         le <?= $post->getDateDePublication()->format('d/m/Y à H:i') ?>
                         | Projet : <strong><?= htmlspecialchars($post->getProjet()) ?></strong>
                     </small>
+
+                    <?php /* Bouton visible uniquement par l'auteur du post */ ?>
+                    <?php if ($utilisateurConnecte !== null && $post->getUser()->getId() === $utilisateurConnecte->getId()): ?>
+                        <form method="post" action="index.php?controller=post&action=delete" class="form-supprimer"
+                              onsubmit="return confirm('Supprimer définitivement ce post ?');">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                            <input type="hidden" name="id" value="<?= $post->getId() ?>">
+                            <button type="submit" class="btn btn-danger">Supprimer</button>
+                        </form>
+                    <?php endif; ?>
                 </div>
             <?php endforeach; ?>
         <?php elseif ($erreur === null): ?>
