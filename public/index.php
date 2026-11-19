@@ -1,0 +1,58 @@
+<?php
+/**
+ * Point d'entrée unique de l'application (front controller).
+ *
+ * Toutes les requêtes passent par ce fichier, qui choisit le contrôleur
+ * et l'action à exécuter à partir de l'URL :
+ *   index.php                                   -> page d'accueil
+ *   index.php?controller=post&action=show&id=12 -> affiche le post 12
+ *   index.php?controller=post&action=create     -> formulaire de création d'un post
+ */
+
+// Afficher les erreurs uniquement en développement (mettre false en production)
+const MODE_DEV = true;
+ini_set('display_errors', MODE_DEV ? '1' : '0');
+error_reporting(E_ALL);
+
+// Liste blanche des routes autorisées : contrôleur => actions possibles.
+// Seules ces combinaisons peuvent être appelées depuis l'URL.
+$routes = [
+    'home' => ['index'],
+    'post' => ['show', 'create'],
+];
+
+$controller = $_GET['controller'] ?? 'home';
+$action     = $_GET['action'] ?? 'index';
+
+if (!is_string($controller) || !is_string($action)
+    || !isset($routes[$controller])
+    || !in_array($action, $routes[$controller], true)) {
+    http_response_code(404);
+    echo '<p>Page introuvable.</p>';
+    exit;
+}
+
+try {
+    switch ($controller) {
+
+        case 'home':
+            require __DIR__ . '/../view/index.php';
+            break;
+
+        case 'post':
+            // Chargé seulement quand on en a besoin : la page d'accueil
+            // continue de fonctionner même si une partie du code manque encore.
+            require_once __DIR__ . '/../controller/postController.php';
+            $postController = new PostController();
+            $postController->$action();   // sûr : $action vient de la liste blanche
+            break;
+    }
+
+} catch (Throwable $e) {
+    // On garde le détail dans les logs, jamais affiché à l'utilisateur en production
+    error_log($e->getMessage() . ' dans ' . $e->getFile() . ':' . $e->getLine());
+    http_response_code(500);
+    echo MODE_DEV
+        ? '<pre>' . htmlspecialchars((string) $e, ENT_QUOTES, 'UTF-8') . '</pre>'
+        : '<p>Une erreur est survenue, veuillez réessayer plus tard.</p>';
+}
