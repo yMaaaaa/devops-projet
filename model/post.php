@@ -4,7 +4,7 @@ class Post {
     public function __construct(
         private string $titre,
         private User $user,                   // FK user   -> objet User
-        private string $projet,               // nom du projet saisi par l'utilisateur (v1, sans FK)
+        private string $projet,               // nom du projet saisi par l'utilisateur
         private ?string $description = null,
         private DateTimeImmutable $dateDePublication = new DateTimeImmutable(),
         private ?int $id = null,
