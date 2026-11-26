@@ -1,18 +1,3 @@
-<?php
-session_start();
-require_once __DIR__ . '/../config/Connexion.php';
-require_once __DIR__ . '/../model/User.php';
-require_once __DIR__ . '/../dao/UserDAO.php';
-require_once __DIR__ . '/../model/post.php';
-require_once __DIR__ . '/../dao/postDAO.php';
-
-try {
-    $postDAO = new PostDAO();
-    $posts =$postDAO->findAll();
-} catch (Exception $e) {$posts = [];
-    $erreur =$e->getMessage();
-}
-?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -147,23 +132,9 @@ try {
             color: white;
         }
 
-        .alert-error {
-            background-color: #f8d7da;
-            color: #721c24;
-            padding: 1rem;
-            border-radius: 6px;
-            border: 1px solid #f5c6cb;
-            margin-bottom: 1rem;
-        }
-
-        .empty-state {
-            text-align: center;
-            color: #777;
-            font-style: italic;
-            background: white;
-            padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        .btn-accent:hover {
+            background-color: #d98628;
+            transform: translateY(-1px);
         }
     </style>
 </head>
@@ -171,41 +142,24 @@ try {
     <header>
         <h1>Ludik & Serious</h1>
         <p>Sensibilisation aux opportunités et aux dangers du numérique</p>
-        
-        <div class="user-actions">
-            <?php if (isset($_SESSION['user_id'])): ?>
-                <span>Bienvenue, <strong><?= htmlspecialchars($_SESSION['user_prenom'] ?? '') ?></strong> !</span>
-                <a href="../view/createPost.php" class="btn btn-primary">Créer un post</a>
-                <a href="../controller/logoutController.php" class="btn btn-secondary">Se déconnecter</a>
-            <?php else: ?>
-                <a href="../view/login.php" class="btn btn-primary">Me connecter</a>
-            <?php endif; ?>
-        </div>
+        <a href="./login.php" class="btn btn-primary">Me connecter</a>
     </header>
 
     <div class="container">
         <h2>Fil d'actualité</h2>
 
-        <?php if (isset($erreur)): ?>
-            <div class="alert-error">
-                Impossible de charger les publications : <?= htmlspecialchars($erreur) ?>
-            </div>
-        <?php endif; ?>
+        <?php 
+        ?>
 
-        <?php if (!empty($posts)): ?>
-            <?php foreach ($posts as$post): ?>
-                <div class="card">
-                    <h3><?= htmlspecialchars($post->getTitre()) ?></h3>
-                    <p><?= nl2br(htmlspecialchars($post->getDescription() ?? '')) ?></p>
-                    <small>
-                        Publié par <strong><?= htmlspecialchars($post->getUser()->getPrenom()) ?> <?= htmlspecialchars($post->getUser()->getNom()) ?></strong> 
-                        | Projet : <strong><?= htmlspecialchars($post->getProjet()) ?></strong>
-                    </small>
-                </div>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <div class="empty-state">
-                <p>Aucun post n'a encore été publié sur la plateforme.</p>
-            </div>
-        <?php endif; ?>
+        <div class="card">
+            <h3>Bienvenue sur l'application !</h3>
+            <p>Ceci est un exemple de contenu <code>Post</code> / <code>User</code>.</p>
+        </div>
     </div>
+
+    <footer>
+        © 2026 - Ludik&Serious - Tous droits réservés
+    </footer>
+
+</body>
+</html>

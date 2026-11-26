@@ -4,9 +4,14 @@
  *
  * Toutes les requêtes passent par ce fichier, qui choisit le contrôleur
  * et l'action à exécuter à partir de l'URL :
- *   index.php                                   -> page d'accueil
- *   index.php?controller=post&action=show&id=12 -> affiche le post 12
- *   index.php?controller=post&action=create     -> formulaire de création d'un post
+ *   index.php                                    -> page d'accueil (fil d'actualité)
+ *   index.php?controller=post&action=create      -> formulaire de création d'un post
+ *   index.php?controller=user&action=login       -> connexion
+ *   index.php?controller=user&action=register    -> création de compte
+ *   index.php?controller=user&action=logout      -> déconnexion (POST)
+ *
+ * IMPORTANT : les fichiers des dossiers view/ et controller/ ne doivent jamais
+ * être appelés directement dans un lien ou un formulaire : toujours passer par index.php.
  */
 
 // Afficher les erreurs uniquement en développement (mettre false en production)
@@ -14,11 +19,15 @@ const MODE_DEV = true;
 ini_set('display_errors', MODE_DEV ? '1' : '0');
 error_reporting(E_ALL);
 
+// Fuseau horaire de l'application (sinon les dates sont en heure UTC)
+date_default_timezone_set('Europe/Paris');
+
 // Liste blanche des routes autorisées : contrôleur => actions possibles.
 // Seules ces combinaisons peuvent être appelées depuis l'URL.
 $routes = [
     'home' => ['index'],
-    'post' => ['show', 'create'],
+    'post' => ['create'],
+    'user' => ['login', 'register', 'logout'],
 ];
 
 $controller = $_GET['controller'] ?? 'home';
@@ -36,15 +45,18 @@ try {
     switch ($controller) {
 
         case 'home':
-            require __DIR__ . '/../view/index.php';
+            require_once __DIR__ . '/../controller/HomeController.php';
+            (new HomeController())->index();
             break;
 
         case 'post':
-            // Chargé seulement quand on en a besoin : la page d'accueil
-            // continue de fonctionner même si une partie du code manque encore.
             require_once __DIR__ . '/../controller/postController.php';
-            $postController = new PostController();
-            $postController->$action();   // sûr : $action vient de la liste blanche
+            (new PostController())->$action();   // sûr : $action vient de la liste blanche
+            break;
+
+        case 'user':
+            require_once __DIR__ . '/../controller/UserController.php';
+            (new UserController())->$action();
             break;
     }
 
