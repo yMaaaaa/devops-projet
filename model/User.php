@@ -1,6 +1,7 @@
 <?php
 
 enum Role: string {
+    case ADMINISTRATEUR              = 'Administrateur';
     case UTILISATEUR                 = 'Utilisateur';
     case GERANT                      = 'Gérant';
     case CYBERSECURITE               = 'Cybersécurité';

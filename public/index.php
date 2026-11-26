@@ -4,12 +4,17 @@
  *
  * Toutes les requêtes passent par ce fichier, qui choisit le contrôleur
  * et l'action à exécuter à partir de l'URL :
- *   index.php                                    -> page d'accueil (fil d'actualité)
+ *   index.php                                    -> page d'accueil (landing page publique)
+ *   index.php?controller=home&action=feed        -> fil d'actualité (connexion obligatoire)
  *   index.php?controller=post&action=create      -> formulaire de création d'un post
  *   index.php?controller=post&action=delete      -> suppression d'un post (POST)
  *   index.php?controller=user&action=login       -> connexion
  *   index.php?controller=user&action=register    -> création de compte
  *   index.php?controller=user&action=logout      -> déconnexion (POST)
+ *   index.php?controller=admin&action=login      -> connexion administrateur
+ *   index.php?controller=admin&action=panel      -> panneau administrateur (rôle Administrateur)
+ *   index.php?controller=admin&action=createUser -> création de compte par l'admin (POST)
+ *   index.php?controller=admin&action=createProjet -> création de projet par l'admin (POST)
  *
  * IMPORTANT : les fichiers des dossiers view/ et controller/ ne doivent jamais
  * être appelés directement dans un lien ou un formulaire : toujours passer par index.php.
@@ -26,9 +31,10 @@ date_default_timezone_set('Europe/Paris');
 // Liste blanche des routes autorisées : contrôleur => actions possibles.
 // Seules ces combinaisons peuvent être appelées depuis l'URL.
 $routes = [
-    'home' => ['index'],
+    'home' => ['index', 'feed'],
     'post' => ['create', 'delete'],
     'user' => ['login', 'register', 'logout'],
+    'admin' => ['login', 'panel', 'createUser', 'createProjet'],
 ];
 
 $controller = $_GET['controller'] ?? 'home';
@@ -47,7 +53,7 @@ try {
 
         case 'home':
             require_once __DIR__ . '/../controller/HomeController.php';
-            (new HomeController())->index();
+            (new HomeController())->$action();
             break;
 
         case 'post':
@@ -58,6 +64,11 @@ try {
         case 'user':
             require_once __DIR__ . '/../controller/UserController.php';
             (new UserController())->$action();
+            break;
+
+        case 'admin':
+            require_once __DIR__ . '/../controller/AdminController.php';
+            (new AdminController())->$action();
             break;
     }
 

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/Controller.php';
 require_once __DIR__ . '/../model/post.php';
 require_once __DIR__ . '/../dao/postDAO.php';
+require_once __DIR__ . '/../dao/ProjetDAO.php';
 
 class PostController extends Controller {
 
@@ -14,7 +15,8 @@ class PostController extends Controller {
 
     /**
      * GET  : affiche le formulaire de création (view/createPost.php).
-     * POST : traite le formulaire, enregistre le post puis revient à l'accueil.
+     * POST : traite le formulaire, enregistre le post puis revient au fil d'actualité.
+     * Le projet est choisi dans une liste déroulante (projets créés par un administrateur).
      * URL : index.php?controller=post&action=create
      */
     public function create(): void {
@@ -25,7 +27,10 @@ class PostController extends Controller {
         }
 
         $erreurs = [];
-        $valeurs = ['titre' => '', 'description' => '', 'projet' => ''];
+        $valeurs = ['titre' => '', 'description' => '', 'projet' => ''];   // 'projet' = id du projet choisi
+
+        $projetDAO = new ProjetDAO();
+        $projets   = $projetDAO->getAll();   // contenu de la liste déroulante
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -37,22 +42,30 @@ class PostController extends Controller {
 
             $valeurs['titre']       = trim((string) ($_POST['titre'] ?? ''));
             $valeurs['description'] = trim((string) ($_POST['description'] ?? ''));
-            $valeurs['projet']      = trim((string) ($_POST['projet'] ?? ''));
+            $valeurs['projet']      = (string) ($_POST['projet'] ?? '');
 
             try {
+                // Vérification côté serveur : l'id envoyé doit correspondre à un projet existant
+                // (la liste déroulante peut être modifiée à la main dans le navigateur)
+                $idProjet = filter_var($valeurs['projet'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                $projet   = $idProjet === false ? null : $projetDAO->findById($idProjet);
+                if ($projet === null) {
+                    throw new InvalidArgumentException("Veuillez choisir un projet dans la liste.");
+                }
+
                 // Les setters de Post vérifient les données (vide, longueur...)
                 $post = new Post(
                     titre: $valeurs['titre'],
                     user: $user,
-                    projet: $valeurs['projet'],
+                    projet: $projet,
                     description: $valeurs['description'] !== '' ? $valeurs['description'] : null,
                 );
 
                 $this->postDAO->creatPost($post);
 
-                // Retour à l'accueil pour voir le post dans le fil d'actualité
+                // Retour au fil d'actualité pour voir le nouveau post
                 // (Post/Redirect/Get : actualiser la page ne recrée pas le post)
-                $this->redirection('index.php');
+                $this->redirection('index.php?controller=home&action=feed');
 
             } catch (InvalidArgumentException $e) {
                 $erreurs[] = $e->getMessage();
@@ -65,6 +78,7 @@ class PostController extends Controller {
         $this->render('createPost', [
             'erreurs' => $erreurs,
             'valeurs' => $valeurs,
+            'projets' => $projets,
         ]);
     }
 
@@ -75,7 +89,7 @@ class PostController extends Controller {
      */
     public function delete(): void {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirection('index.php');
+            $this->redirection('index.php?controller=home&action=feed');
         }
 
         if (!$this->jetonCsrfValide($_POST['csrf_token'] ?? '')) {
@@ -108,6 +122,6 @@ class PostController extends Controller {
         }
 
         $this->postDAO->supprimer($id);
-        $this->redirection('index.php');
+        $this->redirection('index.php?controller=home&action=feed');
     }
 }

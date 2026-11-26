@@ -5,10 +5,22 @@ require_once __DIR__ . '/../dao/postDAO.php';
 class HomeController extends Controller {
 
     /**
-     * Page d'accueil : fil d'actualité avec tous les posts.
+     * Page d'accueil publique (landing page) : présentation de la plateforme, aucun post.
      * URL : index.php
      */
     public function index(): void {
+        $this->render('index');
+    }
+
+    /**
+     * Fil d'actualité avec tous les posts. Réservé aux utilisateurs connectés.
+     * URL : index.php?controller=home&action=feed
+     */
+    public function feed(): void {
+        if ($this->getUtilisateurConnecte() === null) {
+            $this->redirection('index.php?controller=user&action=login');
+        }
+
         $posts  = [];
         $erreur = null;
 
@@ -19,7 +31,7 @@ class HomeController extends Controller {
             $erreur = "Impossible de charger les publications pour le moment.";
         }
 
-        $this->render('index', [
+        $this->render('feed', [
             'posts'  => $posts,
             'erreur' => $erreur,
         ]);
