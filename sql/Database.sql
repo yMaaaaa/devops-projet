@@ -8,7 +8,13 @@ USE ludik_serious;
 DROP TABLE IF EXISTS commentaire;
 DROP TABLE IF EXISTS post;
 DROP TABLE IF EXISTS user;
-DROP TABLE IF EXISTS projet;   -- supprime l'ancienne table projet si elle existe encore (plus utilisée en v1)
+DROP TABLE IF EXISTS projet;  
+
+-- Table projet
+CREATE TABLE projet (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titre VARCHAR(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Table user
 CREATE TABLE user (
@@ -18,6 +24,7 @@ CREATE TABLE user (
   email VARCHAR(100) NOT NULL UNIQUE,
   mdp VARCHAR(255) NOT NULL,     -- hash bcrypt (password_hash), jamais le mot de passe en clair
   role ENUM(
+    'Administrateur',
     'Utilisateur',
     'Gérant',
     'Cybersécurité',
@@ -36,6 +43,7 @@ CREATE TABLE post (
   description VARCHAR(100),
   dateDePublication DATETIME DEFAULT CURRENT_TIMESTAMP,
   user INT NOT NULL,
-  projet VARCHAR(50) NOT NULL,  -- nom du projet saisi librement par l'utilisateur
+  projet INT NOT NULL,  -- projet auquel le post est rattaché
+  FOREIGN KEY (projet) REFERENCES projet(id),
   FOREIGN KEY (user) REFERENCES user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
