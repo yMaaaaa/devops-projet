@@ -4,9 +4,15 @@
  *
  * Toutes les requêtes passent par ce fichier, qui choisit le contrôleur
  * et l'action à exécuter à partir de l'URL :
- *   index.php                                   -> page d'accueil
- *   index.php?controller=post&action=show&id=12 -> affiche le post 12
- *   index.php?controller=post&action=create     -> formulaire de création d'un post
+ *   index.php                                    -> page d'accueil (fil d'actualité)
+ *   index.php?controller=post&action=create      -> formulaire de création d'un post
+ *   index.php?controller=post&action=delete      -> suppression d'un post (POST)
+ *   index.php?controller=user&action=login       -> connexion
+ *   index.php?controller=user&action=register    -> création de compte
+ *   index.php?controller=user&action=logout      -> déconnexion (POST)
+ *
+ * IMPORTANT : les fichiers des dossiers view/ et controller/ ne doivent jamais
+ * être appelés directement dans un lien ou un formulaire : toujours passer par index.php.
  */
 
 // Afficher les erreurs uniquement en développement (mettre false en production)
@@ -21,7 +27,8 @@ date_default_timezone_set('Europe/Paris');
 // Seules ces combinaisons peuvent être appelées depuis l'URL.
 $routes = [
     'home' => ['index'],
-    'post' => ['show', 'create'],
+    'post' => ['create', 'delete'],
+    'user' => ['login', 'register', 'logout'],
 ];
 
 $controller = $_GET['controller'] ?? 'home';
@@ -40,7 +47,7 @@ try {
 
         case 'home':
             require_once __DIR__ . '/../controller/HomeController.php';
-            (new HomeController())->index();
+            (new HomeController())->$action();
             break;
 
         case 'post':
@@ -51,6 +58,11 @@ try {
         case 'user':
             require_once __DIR__ . '/../controller/UserController.php';
             (new UserController())->$action();
+            break;
+
+        case 'admin':
+            require_once __DIR__ . '/../controller/AdminController.php';
+            (new AdminController())->$action();
             break;
     }
 

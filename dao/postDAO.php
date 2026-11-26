@@ -2,15 +2,39 @@
 require_once __DIR__ . '/../config/Connexion.php';
 require_once __DIR__ . '/../model/post.php';
 require_once __DIR__ . '/UserDAO.php';
+require_once __DIR__ . '/ProjetDAO.php';
 
 class PostDAO {
 
     private PDO $pdo;
     private UserDAO $userDAO;
+    private ProjetDAO $projetDAO;
 
     public function __construct() {
         $this->pdo     = Connexion::getPdo();
-        $this->userDAO = new UserDAO();
+        $this->userDAO = new UserDAO($this->pdo);
+    }
+
+    /**
+     * Récupère tous les posts, du plus récent au plus ancien.
+     * Retourne un tableau d'objets Post.
+     */
+    public function findAll(): array {
+        $sql = "SELECT id, titre, description, dateDePublication, user, projet
+                FROM post
+                ORDER BY dateDePublication DESC, id DESC";
+
+        $stmt = $this->pdo->query($sql);
+        $posts = [];
+
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $post = $this->creerPost($row);
+            if ($post !== null) {
+                $posts[] = $post;
+            }
+        }
+
+        return $posts;
     }
 
     /**
@@ -47,10 +71,43 @@ class PostDAO {
         );
         $stmt->bindValue(':dateDePublication', $post->getDateDePublication()->format('Y-m-d H:i:s'), PDO::PARAM_STR);
         $stmt->bindValue(':user', $post->getUser()->getId(), PDO::PARAM_INT);
-        $stmt->bindValue(':projet', $post->getProjet(), PDO::PARAM_STR);
+        $stmt->bindValue(':projet', $post->getProjet()->getId(), PDO::PARAM_INT);
 
         $stmt->execute();
 
         return (int) $this->pdo->lastInsertId();
+    }
+
+    /**
+     * Supprime un post par son id.
+     * Retourne true si un post a bien été supprimé.
+     */
+    public function supprimer(int $id): bool {
+        $stmt = $this->pdo->prepare("DELETE FROM post WHERE id = :id");
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Transforme une ligne de la base en objet Post.
+     * La FK user est transformée en objet User grâce au UserDAO.
+     * Retourne null si l'auteur n'existe plus (ne devrait pas arriver grâce à la FK).
+     */
+    private function creerPost(array $row): ?Post {
+        $user = $this->userDAO->findById((int) $row['user']);
+        if ($user === null) {
+            return null;
+        }
+
+        return new Post(
+            titre: $row['titre'],
+            user: $user,
+            projet: $row['projet'],
+            description: $row['description'],
+            dateDePublication: new DateTimeImmutable($row['dateDePublication']),
+            id: (int) $row['id'],
+        );
     }
 }

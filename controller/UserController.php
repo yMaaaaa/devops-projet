@@ -3,17 +3,13 @@ require_once __DIR__ . '/Controller.php';
 
 class UserController extends Controller {
 
-    // Hash factice utilisé quand l'identifiant n'existe pas : la vérification prend
-    // alors le même temps, ce qui empêche de deviner quels comptes existent.
-    private const HASH_FACTICE = '$2y$10$ORufHaVk8e2dY/Saht5FHuDgLOz/DtTLTP5CJ1H1qBpgINt9VU/j.';
-
     /**
      * Connexion avec l'identifiant nom.prenom et le mot de passe.
      * URL : index.php?controller=user&action=login
      */
     public function login(): void {
         if ($this->getUtilisateurConnecte() !== null) {
-            $this->redirection('index.php');
+            $this->redirection('index.php?controller=home&action=feed');
         }
 
         $erreurs = [];
@@ -29,24 +25,11 @@ class UserController extends Controller {
             $identifiant = trim((string) ($_POST['identifiant'] ?? ''));
             $mdp         = (string) ($_POST['mdp'] ?? '');
 
-            // L'identifiant a la forme nom.prenom
-            $morceaux = explode('.', $identifiant, 2);
-            $user = null;
-            if (count($morceaux) === 2 && $morceaux[0] !== '' && $morceaux[1] !== '') {
-                $user = $this->userDAO->findByNomAndPrenom($morceaux[0], $morceaux[1]);
-            }
+            $user = $this->verifierIdentifiants($identifiant, $mdp);
 
-            $hash = $user?->getMdp() ?? self::HASH_FACTICE;
-            $mdpCorrect = password_verify($mdp, $hash);
-
-            if ($user !== null && $mdpCorrect) {
-                // Met à jour le hash si l'algorithme par défaut de PHP a changé
-                if (password_needs_rehash($user->getMdp(), PASSWORD_DEFAULT)) {
-                    $user->setMdp(password_hash($mdp, PASSWORD_DEFAULT));
-                    $this->userDAO->modifier($user);
-                }
+            if ($user !== null) {
                 $this->connecter($user);
-                $this->redirection('index.php');
+                $this->redirection('index.php?controller=home&action=feed');
             }
 
             // Même message dans tous les cas : on ne dit pas si c'est l'identifiant ou le mot de passe
@@ -66,7 +49,7 @@ class UserController extends Controller {
      */
     public function register(): void {
         if ($this->getUtilisateurConnecte() !== null) {
-            $this->redirection('index.php');
+            $this->redirection('index.php?controller=home&action=feed');
         }
 
         $erreurs = [];
@@ -85,50 +68,10 @@ class UserController extends Controller {
             $mdp               = (string) ($_POST['mdp'] ?? '');
             $mdpConfirmation   = (string) ($_POST['mdp_confirmation'] ?? '');
 
-            // Vérifications du mot de passe (avant le hash)
-            if (mb_strlen($mdp) < 8) {
-                $erreurs[] = "Le mot de passe doit contenir au moins 8 caractères.";
-            } elseif (strlen($mdp) > 72) {
-                $erreurs[] = "Le mot de passe est trop long (72 caractères maximum).";
-            }
-            if ($mdp !== $mdpConfirmation) {
-                $erreurs[] = "Les deux mots de passe ne correspondent pas.";
-            }
-
-            if ($erreurs === []) {
-                try {
-                    // Les setters de User vérifient nom, prénom et email
-                    $user = new User(
-                        null,
-                        $valeurs['nom'],
-                        $valeurs['prenom'],
-                        $valeurs['email'],
-                        password_hash($mdp, PASSWORD_DEFAULT),
-                        Role::UTILISATEUR,
-                    );
-
-                    if ($this->userDAO->findByNomAndPrenom($user->getNom(), $user->getPrenom()) !== null) {
-                        $erreurs[] = "Un compte existe déjà pour ce nom et ce prénom.";
-                    }
-                    if ($this->userDAO->emailExiste($user->getEmail())) {
-                        $erreurs[] = "Cette adresse email est déjà utilisée.";
-                    }
-
-                    if ($erreurs === []) {
-                        $this->userDAO->ajouter($user);
-                        $this->connecter($user);
-                        $this->redirection('index.php');
-                    }
-
-                } catch (InvalidArgumentException $e) {
-                    $erreurs[] = $e->getMessage();
-                } catch (PDOException $e) {
-                    error_log($e->getMessage());
-                    // 23000 = contrainte UNIQUE (inscription en double au même moment)
-                    $erreurs[] = $e->getCode() === '23000'
-                        ? "Ce compte existe déjà."
-                        : "Une erreur est survenue lors de la création du compte.";
-                }
+            $user = $this->creerCompte($valeurs, $mdp, $mdpConfirmation, Role::UTILISATEUR, $erreurs);
+            if ($user !== null) {
+                $this->connecter($user);
+                $this->redirection('index.php?controller=home&action=feed');
             }
         }
 
@@ -163,11 +106,5 @@ class UserController extends Controller {
         session_destroy();
 
         $this->redirection('index.php');
-    }
-
-    // Ouvre la session de l'utilisateur
-    private function connecter(User $user): void {
-        session_regenerate_id(true); // nouvel id de session : évite la fixation de session
-        $_SESSION['user_id'] = $user->getId();
     }
 }

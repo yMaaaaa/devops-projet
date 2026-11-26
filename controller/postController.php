@@ -2,6 +2,7 @@
 require_once __DIR__ . '/Controller.php';
 require_once __DIR__ . '/../model/post.php';
 require_once __DIR__ . '/../dao/postDAO.php';
+require_once __DIR__ . '/../dao/ProjetDAO.php';
 
 class PostController extends Controller {
 
@@ -14,7 +15,8 @@ class PostController extends Controller {
 
     /**
      * GET  : affiche le formulaire de création (view/createPost.php).
-     * POST : traite le formulaire, enregistre le post puis revient à l'accueil.
+     * POST : traite le formulaire, enregistre le post puis revient au fil d'actualité.
+     * Le projet est choisi dans une liste déroulante (projets créés par un administrateur).
      * URL : index.php?controller=post&action=create
      */
 
@@ -27,12 +29,8 @@ public function create(): void {
         return;
     }
 
-    $erreurs = [];
-    $valeurs = [
-        'titre' => '',
-        'description' => '',
-        'projet' => ''
-    ];
+        $erreurs = [];
+        $valeurs = ['titre' => '', 'description' => '', 'projet' => ''];
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -42,27 +40,25 @@ public function create(): void {
             return;
         }
 
-        $valeurs['titre'] = trim((string) ($_POST['titre'] ?? ''));
-        $valeurs['description'] = trim((string) ($_POST['description'] ?? ''));
-        $valeurs['projet'] = trim((string) ($_POST['projet'] ?? ''));
+            $valeurs['titre']       = trim((string) ($_POST['titre'] ?? ''));
+            $valeurs['description'] = trim((string) ($_POST['description'] ?? ''));
+            $valeurs['projet']      = trim((string) ($_POST['projet'] ?? ''));
 
-        try {
-            // Création du post
-            $nouveauPost = new Post(
-                titre: $valeurs['titre'],
-                user: $user,
-                projet: $valeurs['projet'],
-                description: $valeurs['description'] !== ''
-                    ? $valeurs['description']
-                    : null
-            );
+            try {
+                // Les setters de Post vérifient les données (vide, longueur...)
+                $post = new Post(
+                    titre: $valeurs['titre'],
+                    user: $user,
+                    projet: $valeurs['projet'],
+                    description: $valeurs['description'] !== '' ? $valeurs['description'] : null,
+                );
 
             // Enregistrement en base de données
             $this->postDAO->creatPost($nouveauPost);
 
-            // Retour à l'accueil
-            $this->redirection('index.php');
-            return;
+                // Retour à l'accueil pour voir le post dans le fil d'actualité
+                // (Post/Redirect/Get : actualiser la page ne recrée pas le post)
+                $this->redirection('index.php');
 
         } catch (InvalidArgumentException $e) {
             $erreurs[] = $e->getMessage();
@@ -73,12 +69,11 @@ public function create(): void {
         }
     }
 
-    $this->render('createPost', [
-        'erreurs' => $erreurs,
-        'valeurs' => $valeurs,
-    ]);
-}
-
+        $this->render('createPost', [
+            'erreurs' => $erreurs,
+            'valeurs' => $valeurs,
+        ]);
+    }
 
     /**
      * Supprime un post. Seul l'auteur du post peut le supprimer.
@@ -87,7 +82,7 @@ public function create(): void {
      */
     public function delete(): void {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirection('index.php');
+            $this->redirection('index.php?controller=home&action=feed');
         }
 
         if (!$this->jetonCsrfValide($_POST['csrf_token'] ?? '')) {
@@ -120,6 +115,7 @@ public function create(): void {
         }
 
         $this->postDAO->supprimer($id);
-        $this->redirection('index.php');
+
+        $this->redirection('index.php?controller=home&action=feed');
     }
 }

@@ -1,17 +1,18 @@
 <?php
+require_once __DIR__ . '/Projet.php';
+
 class Post {
 
     public function __construct(
         private string $titre,
         private User $user,                   // FK user   -> objet User
-        private string $projet,               // nom du projet saisi par l'utilisateur
+        private Projet $projet,               // FK projet -> objet Projet
         private ?string $description = null,
         private DateTimeImmutable $dateDePublication = new DateTimeImmutable(),
         private ?int $id = null,
     ) {
         $this->setTitre($titre);
         $this->setDescription($description);
-        $this->setProjet($projet);
     }
 
     // --- Getters ---
@@ -20,7 +21,7 @@ class Post {
     public function getDescription(): ?string { return $this->description; }
     public function getDateDePublication(): DateTimeImmutable { return $this->dateDePublication; }
     public function getUser(): User { return $this->user; }
-    public function getProjet(): string { return $this->projet; }
+    public function getProjet(): Projet { return $this->projet; }
 
     // --- Setters ---
     public function setId(int $id): void {
@@ -61,14 +62,7 @@ class Post {
         $this->user = $user;
     }
 
-    public function setProjet(string $projet): void {
-        $projet = trim($projet);
-        if ($projet === '') {
-            throw new InvalidArgumentException("Le nom du projet est obligatoire.");
-        }
-        if (mb_strlen($projet) > 50) {
-            throw new InvalidArgumentException("Le nom du projet ne doit pas dépasser 50 caractères.");
-        }
+    public function setProjet(Projet $projet): void {
         $this->projet = $projet;
     }
 }
