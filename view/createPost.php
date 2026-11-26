@@ -20,7 +20,7 @@
             <div class="logo-icon">L</div>
             <div>Ludik <span>&</span> Serious</div>
         </a>
-        <a href="index.php?controller=home&action=feed" class="btn btn-secondary btn-small">← Retour au fil d'actualité</a>
+        <a href="index.php?controller=home&action=feed" class="btn btn-secondary btn-small">← Retour à mes publications</a>
     </header>
 
     <main class="centered">

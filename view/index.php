@@ -1,7 +1,7 @@
 <?php
 /**
  * Landing page publique de Ludik & Serious (aucun post affiché ici).
- * Le fil d'actualité est sur view/feed.php, accessible uniquement après connexion.
+ * Les publications de l'utilisateur sont sur view/feed.php, accessible uniquement après connexion.
  * Variables envoyées par HomeController::index() :
  *   $utilisateurConnecte (User ou null), $csrfToken
  */

@@ -1,8 +1,8 @@
 <?php
 /**
- * Fil d'actualité (accessible uniquement après connexion).
+ * Fil d'actualité : uniquement les posts de l'utilisateur connecté (accessible après connexion).
  * Variables envoyées par HomeController::feed() :
- *   $posts (tableau de Post), $erreur (string ou null),
+ *   $posts (tableau de Post de l'utilisateur connecté), $erreur (string ou null),
  *   $utilisateurConnecte (User), $csrfToken
  */
 ?>
@@ -52,15 +52,14 @@
         <section class="page-intro">
             <div class="hero-label">
                 <span class="label-dot"></span>
-                Actualités de la plateforme
+                Mon espace
             </div>
 
-            <h1>Découvrez nos <span>publications.</span></h1>
+            <h1>Mes <span>publications.</span></h1>
 
             <p>
-                Retrouvez ici les dernières publications de Ludik & Serious.
-                Explorez les projets, les idées et les initiatives autour
-                des enjeux et des opportunités du numérique.
+                Retrouvez ici toutes les publications que vous avez partagées
+                sur Ludik & Serious, de la plus récente à la plus ancienne.
             </p>
 
             <div class="decorative-line"></div>
@@ -115,13 +114,12 @@
             </section>
         <?php elseif ($erreur === null): ?>
             <section class="empty-state">
-                <div class="empty-icon">✦</div>
-                <h2>Aucun post pour le moment</h2>
-                <p>
-                    Les publications apparaîtront ici dès qu'un premier
-                    post sera ajouté à la plateforme.<br>
-                    Revenez découvrir les prochaines actualités !
-                </p>
+                <div class="empty-icon">✎</div>
+                <h2>Vous n'avez encore rien publié</h2>
+                <p>Vos publications apparaîtront ici dès que vous aurez créé votre premier post.</p>
+                <a href="index.php?controller=post&action=create" class="btn btn-primary empty-action">
+                    Créer un post <span class="btn-arrow">→</span>
+                </a>
             </section>
         <?php endif; ?>
 

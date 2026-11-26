@@ -25,17 +25,24 @@ class PostDAO {
                 FROM post
                 ORDER BY dateDePublication DESC, id DESC";
 
-        $stmt = $this->pdo->query($sql);
-        $posts = [];
+        return $this->creerPosts($this->pdo->query($sql));
+    }
 
-        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $post = $this->creerPost($row);
-            if ($post !== null) {
-                $posts[] = $post;
-            }
-        }
+    /**
+     * Récupère les posts publiés par un utilisateur, du plus récent au plus ancien.
+     * Retourne un tableau d'objets Post.
+     */
+    public function findByUser(int $userId): array {
+        $sql = "SELECT id, titre, description, dateDePublication, user, projet
+                FROM post
+                WHERE user = :user
+                ORDER BY dateDePublication DESC, id DESC";
 
-        return $posts;
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(':user', $userId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $this->creerPosts($stmt);
     }
 
     /**
@@ -89,6 +96,18 @@ class PostDAO {
         $stmt->execute();
 
         return $stmt->rowCount() > 0;
+    }
+
+    // Transforme toutes les lignes d'un résultat en objets Post
+    private function creerPosts(PDOStatement $stmt): array {
+        $posts = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $post = $this->creerPost($row);
+            if ($post !== null) {
+                $posts[] = $post;
+            }
+        }
+        return $posts;
     }
 
     /**

@@ -5,7 +5,7 @@
  * Toutes les requêtes passent par ce fichier, qui choisit le contrôleur
  * et l'action à exécuter à partir de l'URL :
  *   index.php                                    -> page d'accueil (landing page publique)
- *   index.php?controller=home&action=feed        -> fil d'actualité (connexion obligatoire)
+ *   index.php?controller=home&action=feed        -> mes publications (connexion obligatoire)
  *   index.php?controller=post&action=create      -> formulaire de création d'un post
  *   index.php?controller=post&action=delete      -> suppression d'un post (POST)
  *   index.php?controller=user&action=login       -> connexion

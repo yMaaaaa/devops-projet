@@ -37,7 +37,7 @@
 
         <div class="header-actions">
             <span class="welcome">Connecté en tant que <strong><?= htmlspecialchars($utilisateurConnecte->getIdentifiant()) ?></strong></span>
-            <a href="index.php?controller=home&action=feed" class="btn btn-secondary btn-small">Fil d'actualité</a>
+            <a href="index.php?controller=home&action=feed" class="btn btn-secondary btn-small">Mes publications</a>
             <form method="post" action="index.php?controller=user&action=logout">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                 <button type="submit" class="btn btn-secondary btn-small">Se déconnecter</button>

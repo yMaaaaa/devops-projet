@@ -122,6 +122,7 @@ class PostController extends Controller {
         }
 
         $this->postDAO->supprimer($id);
+
         $this->redirection('index.php?controller=home&action=feed');
     }
 }

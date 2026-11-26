@@ -659,6 +659,10 @@ main.hero {
     line-height: 1.7;
 }
 
+.empty-action {
+    margin-top: 1.8rem;
+}
+
 /* ==========================================================================
    CARTES DE FORMULAIRE (connexion, inscription, post, admin)
    ========================================================================== */

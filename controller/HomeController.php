@@ -13,11 +13,13 @@ class HomeController extends Controller {
     }
 
     /**
-     * Fil d'actualité avec tous les posts. Réservé aux utilisateurs connectés.
+     * Fil d'actualité : uniquement les posts de l'utilisateur connecté.
+     * Réservé aux utilisateurs connectés.
      * URL : index.php?controller=home&action=feed
      */
     public function feed(): void {
-        if ($this->getUtilisateurConnecte() === null) {
+        $user = $this->getUtilisateurConnecte();
+        if ($user === null) {
             $this->redirection('index.php?controller=user&action=login');
         }
 
@@ -25,7 +27,7 @@ class HomeController extends Controller {
         $erreur = null;
 
         try {
-            $posts = (new PostDAO())->findAll();
+            $posts = (new PostDAO())->findByUser($user->getId());
         } catch (PDOException $e) {
             error_log($e->getMessage()); // le détail SQL reste dans les logs
             $erreur = "Impossible de charger les publications pour le moment.";
