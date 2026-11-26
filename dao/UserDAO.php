@@ -7,9 +7,10 @@ class UserDAO
 {
     private PDO $pdo;
 
-    public function __construct(PDO $pdo)
+    // Le PDO est optionnel : sans paramètre, on utilise la connexion commune
+    public function __construct(?PDO $pdo = null)
     {
-        $this->pdo = $pdo;
+        $this->pdo = $pdo ?? Connexion::getPdo();
     }
 
     // Créer un utilisateur (l'id généré est ensuite mis dans l'objet User)
@@ -34,16 +35,31 @@ class UserDAO
         return $ok;
     }
 
+    // Trouver un utilisateur par son id
     public function findById(int $id): ?User
     {
         $stmt = $this->pdo->prepare("SELECT * FROM `user` WHERE id = :id");
         $stmt->execute(['id' => $id]);
         $donnees = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        return $donnees === false ? null : $this->creerUser($donnees);
+    }
+
+    public function findByNomAndPrenom(string $nom, string $prenom): ?User
+    {
+        $sql = "SELECT * FROM `user` WHERE nom = :nom AND prenom = :prenom";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            'nom' => $nom,
+            'prenom' => $prenom
+        ]);
+        $donnees = $stmt->fetch(PDO::FETCH_ASSOC);
+
         if ($donnees === false) {
             return null;
         }
 
+        // Utilisation de la structure de création d'objet présente dans getAll()
         return new User(
             (int) $donnees['id'],
             $donnees['nom'],

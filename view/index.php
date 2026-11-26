@@ -1,3 +1,11 @@
+<?php
+/**
+ * Page d'accueil : fil d'actualité.
+ * Variables envoyées par HomeController::index() :
+ *   $posts (tableau de Post), $erreur (string ou null),
+ *   $utilisateurConnecte (User ou null), $csrfToken
+ */
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -132,9 +140,59 @@
             color: white;
         }
 
-        .btn-accent:hover {
-            background-color: #d98628;
-            transform: translateY(-1px);
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid #f5c6cb;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #777;
+            font-style: italic;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .user-actions form {
+            margin: 0;
+        }
+
+        .form-supprimer {
+            margin: 0.75rem 0 0;
+            text-align: right;
+        }
+
+        .btn-danger {
+            background-color: transparent;
+            color: #C0392B;
+            border: 2px solid #C0392B;
+            padding: 0.4rem 0.9rem;
+            font-size: 0.85rem;
+            font-family: inherit;
+        }
+
+        .btn-danger:hover {
+            background-color: #C0392B;
+            color: white;
+        }
+
+        .user-actions button.btn {
+            font-family: inherit;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            color: #777;
+            font-size: 0.85rem;
+            margin-top: 3rem;
+            border-top: 1px solid #ddd;
         }
     </style>
 </head>
@@ -142,19 +200,59 @@
     <header>
         <h1>Ludik & Serious</h1>
         <p>Sensibilisation aux opportunités et aux dangers du numérique</p>
-        <a href="./login.php" class="btn btn-primary">Me connecter</a>
+
+        <div class="user-actions">
+            <?php if ($utilisateurConnecte !== null): ?>
+                <span>Bienvenue, <strong><?= htmlspecialchars($utilisateurConnecte->getPrenom()) ?></strong> !</span>
+                <a href="index.php?controller=post&action=create" class="btn btn-primary">Créer un post</a>
+                <!-- Déconnexion en POST avec le jeton CSRF (voir UserController::logout) -->
+                <form method="post" action="index.php?controller=user&action=logout">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                    <button type="submit" class="btn btn-secondary">Se déconnecter</button>
+                </form>
+            <?php else: ?>
+                <a href="index.php?controller=user&action=login" class="btn btn-primary">Me connecter</a>
+                <a href="index.php?controller=user&action=register" class="btn btn-secondary">Créer un compte</a>
+            <?php endif; ?>
+        </div>
     </header>
 
     <div class="container">
         <h2>Fil d'actualité</h2>
 
-        <?php 
-        ?>
+        <?php if ($erreur !== null): ?>
+            <div class="alert-error"><?= htmlspecialchars($erreur) ?></div>
+        <?php endif; ?>
 
-        <div class="card">
-            <h3>Bienvenue sur l'application !</h3>
-            <p>Ceci est un exemple de contenu <code>Post</code> / <code>User</code>.</p>
-        </div>
+        <?php if (!empty($posts)): ?>
+            <?php foreach ($posts as $post): ?>
+                <div class="card">
+                    <h3><?= htmlspecialchars($post->getTitre()) ?></h3>
+                    <?php if ($post->getDescription() !== null): ?>
+                        <p><?= nl2br(htmlspecialchars($post->getDescription())) ?></p>
+                    <?php endif; ?>
+                    <small>
+                        Publié par <strong><?= htmlspecialchars($post->getUser()->getPrenom() . ' ' . $post->getUser()->getNom()) ?></strong>
+                        le <?= $post->getDateDePublication()->format('d/m/Y à H:i') ?>
+                        | Projet : <strong><?= htmlspecialchars($post->getProjet()) ?></strong>
+                    </small>
+
+                    <?php /* Bouton visible uniquement par l'auteur du post */ ?>
+                    <?php if ($utilisateurConnecte !== null && $post->getUser()->getId() === $utilisateurConnecte->getId()): ?>
+                        <form method="post" action="index.php?controller=post&action=delete" class="form-supprimer"
+                              onsubmit="return confirm('Supprimer définitivement ce post ?');">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                            <input type="hidden" name="id" value="<?= $post->getId() ?>">
+                            <button type="submit" class="btn btn-danger">Supprimer</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+        <?php elseif ($erreur === null): ?>
+            <div class="empty-state">
+                <p>Aucun post n'a encore été publié sur la plateforme.</p>
+            </div>
+        <?php endif; ?>
     </div>
 
     <footer>

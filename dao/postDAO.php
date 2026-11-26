@@ -10,60 +10,7 @@ class PostDAO {
 
     public function __construct() {
         $this->pdo     = Connexion::getPdo();
-        $this->userDAO = new UserDAO($this->pdo);
-    }
-
-    /**
-     * Récupère tous les posts, du plus récent au plus ancien.
-     * Retourne un tableau d'objets Post.
-     */
-    public function findAll(): array {
-        $sql = "SELECT id, titre, description, dateDePublication, user, projet
-                FROM post
-                ORDER BY dateDePublication DESC, id DESC";
-
-        $stmt = $this->pdo->query($sql);
-        $posts = [];
-
-        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $post = $this->creerPost($row);
-            if ($post !== null) {
-                $posts[] = $post;
-            }
-        }
-
-        return $posts;
-    }
-
-    /**
-     * Récupère tous les posts de la base de données.
-     * Retourne un tableau d'objets Post.
-     */
-    public function findAll(): array {
-        $sql = "SELECT id, titre, description, dateDePublication, user, projet
-                FROM post
-                ORDER BY dateDePublication DESC";
-
-        $stmt = $this->pdo->query($sql);
-        $posts = [];
-
-        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            // Récupération de l'objet User associé grâce au UserDAO
-            $user = $this->userDAO->findById((int) $row['user']);
-
-            if ($user !== null) {
-                $posts[] = new Post(
-                    titre: $row['titre'],
-                    user: $user,
-                    projet: $row['projet'],
-                    description: $row['description'],
-                    dateDePublication: new DateTimeImmutable($row['dateDePublication']),
-                    id: (int) $row['id']
-                );
-            }
-        }
-
-        return $posts;
+        $this->userDAO = new UserDAO();
     }
 
     /**
@@ -105,26 +52,5 @@ class PostDAO {
         $stmt->execute();
 
         return (int) $this->pdo->lastInsertId();
-    }
-
-    /**
-     * Transforme une ligne de la base en objet Post.
-     * La FK user est transformée en objet User grâce au UserDAO.
-     * Retourne null si l'auteur n'existe plus (ne devrait pas arriver grâce à la FK).
-     */
-    private function creerPost(array $row): ?Post {
-        $user = $this->userDAO->findById((int) $row['user']);
-        if ($user === null) {
-            return null;
-        }
-
-        return new Post(
-            titre: $row['titre'],
-            user: $user,
-            projet: $row['projet'],
-            description: $row['description'],
-            dateDePublication: new DateTimeImmutable($row['dateDePublication']),
-            id: (int) $row['id'],
-        );
     }
 }

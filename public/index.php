@@ -4,14 +4,9 @@
  *
  * Toutes les requêtes passent par ce fichier, qui choisit le contrôleur
  * et l'action à exécuter à partir de l'URL :
- *   index.php                                    -> page d'accueil (fil d'actualité)
- *   index.php?controller=post&action=create      -> formulaire de création d'un post
- *   index.php?controller=user&action=login       -> connexion
- *   index.php?controller=user&action=register    -> création de compte
- *   index.php?controller=user&action=logout      -> déconnexion (POST)
- *
- * IMPORTANT : les fichiers des dossiers view/ et controller/ ne doivent jamais
- * être appelés directement dans un lien ou un formulaire : toujours passer par index.php.
+ *   index.php                                   -> page d'accueil
+ *   index.php?controller=post&action=show&id=12 -> affiche le post 12
+ *   index.php?controller=post&action=create     -> formulaire de création d'un post
  */
 
 // Afficher les erreurs uniquement en développement (mettre false en production)
@@ -26,8 +21,7 @@ date_default_timezone_set('Europe/Paris');
 // Seules ces combinaisons peuvent être appelées depuis l'URL.
 $routes = [
     'home' => ['index'],
-    'post' => ['create'],
-    'user' => ['login', 'register', 'logout'],
+    'post' => ['show', 'create'],
 ];
 
 $controller = $_GET['controller'] ?? 'home';

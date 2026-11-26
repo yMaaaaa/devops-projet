@@ -1,14 +1,14 @@
 <?php
 
-    enum Role : string {
-    case UTILISATEUR = 'Utilisateur';
-    case GERANT = 'Gérant';
-    case CYBERSECURITE = 'Cybersécurité';
-    case CONSULTANT_JURIDIQUE = 'Consultant Juridique';
-    case RESPONSABLE_PRODUIT = 'Responsable Produit';
+enum Role: string {
+    case UTILISATEUR                 = 'Utilisateur';
+    case GERANT                      = 'Gérant';
+    case CYBERSECURITE               = 'Cybersécurité';
+    case CONSULTANT_JURIDIQUE        = 'Consultant Juridique';
+    case RESPONSABLE_PRODUIT         = 'Responsable Produit';
     case RESPONSABLE_EXPERIMENTATION = 'Responsable Expérimentation';
-    case RESPONSABLE_TECHNIQUE = 'Responsable Technique';
-    }
+    case RESPONSABLE_TECHNIQUE       = 'Responsable Technique';
+}
 
 class User {
     // Attributs
@@ -16,9 +16,8 @@ class User {
     private string $nom;
     private string $prenom;
     private string $email;
-    private string $mdp;
+    private string $mdp;    // hash du mot de passe (password_hash), jamais le mot de passe en clair
     private Role $role;
-    private int $projet;
 
     // Constructeur
     public function __construct(
