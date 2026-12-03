@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Créer un post - Ludik & Serious</title>
+    <title><?= isset($idPost) ? 'Modifier un post' : 'Créer un post' ?> - Ludik & Serious</title>
     <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -26,17 +26,18 @@
     <main class="centered">
         <section class="auth-card">
             <div class="card-icon">✎</div>
-            <h1>Nouvelle publication</h1>
-            <p class="subtitle">Partagez une actualité de votre projet</p>
+            <h1><?= isset($idPost) ? 'Modifier la publication' : 'Nouvelle publication' ?></h1>
+            <p class="subtitle"><?= isset($idPost) ? 'Mettez à jour votre publication' : 'Partagez une actualité de votre projet' ?></p>
             <div class="decorative-line"></div>
 
-            <?php /* Variables envoyées par PostController::create() : $erreurs, $valeurs, $projets (tableau de Projet), $csrfToken */ ?>
+            <?php /* Variables envoyées par PostController::create() : $erreurs, $valeurs, $projets (tableau de Projet), $csrfToken
+                  En modification (PostController::edit()), $idPost contient l'id du post modifié. */ ?>
             <?php foreach ($erreurs as $erreur): ?>
                 <div class="error"><?= htmlspecialchars($erreur) ?></div>
             <?php endforeach; ?>
 
             <!-- Le formulaire est envoyé à index.php, qui appelle PostController::create() -->
-            <form action="index.php?controller=post&action=create" method="POST">
+            <form action="<?= isset($idPost) ? 'index.php?controller=post&action=edit&id=' . (int) $idPost : 'index.php?controller=post&action=create' ?>" method="POST">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
 
                 <div class="form-group">
@@ -67,7 +68,7 @@
                     <div class="error">Aucun projet n'existe encore : un administrateur doit d'abord en créer un.</div>
                 <?php endif; ?>
 
-                <button type="submit" class="btn btn-primary btn-block" <?= $projets === [] ? 'disabled' : '' ?>>Publier <span class="btn-arrow">→</span></button>
+                <button type="submit" class="btn btn-primary btn-block" <?= $projets === [] ? 'disabled' : '' ?>><?= isset($idPost) ? 'Enregistrer' : 'Publier' ?> <span class="btn-arrow">→</span></button>
             </form>
         </section>
     </main>

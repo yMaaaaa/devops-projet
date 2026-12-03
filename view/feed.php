@@ -100,14 +100,17 @@
                             </div>
                         </div>
 
-                        <?php /* Bouton visible uniquement par l'auteur du post */ ?>
+                        <?php /* Boutons visibles uniquement par l'auteur du post */ ?>
                         <?php if ($post->getUser()->getId() === $utilisateurConnecte->getId()): ?>
-                            <form method="post" action="index.php?controller=post&action=delete" class="form-supprimer"
-                                  onsubmit="return confirm('Supprimer définitivement ce post ?');">
-                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
-                                <input type="hidden" name="id" value="<?= $post->getId() ?>">
-                                <button type="submit" class="btn btn-danger">Supprimer</button>
-                            </form>
+                            <div class="post-actions">
+                                <a href="index.php?controller=post&action=edit&id=<?= $post->getId() ?>" class="btn btn-edit">Modifier</a>
+                                <form method="post" action="index.php?controller=post&action=delete" class="form-supprimer"
+                                      onsubmit="return confirm('Supprimer définitivement ce post ?');">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                                    <input type="hidden" name="id" value="<?= $post->getId() ?>">
+                                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                                </form>
+                            </div>
                         <?php endif; ?>
                     </article>
                 <?php endforeach; ?>

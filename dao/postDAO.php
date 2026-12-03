@@ -87,6 +87,29 @@ class PostDAO {
     }
 
     /**
+     * Met à jour le titre, la description et le projet d'un post existant.
+     * L'auteur et la date de publication ne changent pas.
+     * Retourne true si la requête s'est bien exécutée.
+     */
+    public function modifier(Post $post): bool {
+        $sql = "UPDATE post
+                SET titre = :titre, description = :description, projet = :projet
+                WHERE id = :id";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(':titre', $post->getTitre(), PDO::PARAM_STR);
+        $stmt->bindValue(
+            ':description',
+            $post->getDescription(),
+            $post->getDescription() === null ? PDO::PARAM_NULL : PDO::PARAM_STR
+        );
+        $stmt->bindValue(':projet', $post->getProjet()->getId(), PDO::PARAM_INT);
+        $stmt->bindValue(':id', $post->getId(), PDO::PARAM_INT);
+
+        return $stmt->execute();
+    }
+
+    /**
      * Supprime un post par son id.
      * Retourne true si un post a bien été supprimé.
      */

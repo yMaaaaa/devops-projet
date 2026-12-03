@@ -619,9 +619,31 @@ main.hero {
     gap: 7px;
 }
 
-.form-supprimer {
+/* Boutons Modifier / Supprimer d'un post, côte à côte à droite */
+.post-actions {
     margin-top: 1.2rem;
-    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.form-supprimer {
+    margin: 0;
+}
+
+.btn-edit {
+    color: #9BE7F5;
+    background: rgba(0, 180, 216, 0.08);
+    border-color: rgba(0, 180, 216, 0.35);
+    padding: 0.55rem 1.1rem;
+    font-size: 0.85rem;
+}
+
+.btn-edit:hover {
+    color: white;
+    background: rgba(0, 180, 216, 0.8);
+    border-color: rgba(0, 180, 216, 0.8);
 }
 
 /* Aucun post */

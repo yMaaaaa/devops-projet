@@ -7,6 +7,7 @@
  *   index.php                                    -> page d'accueil (landing page publique)
  *   index.php?controller=home&action=feed        -> mes publications (connexion obligatoire)
  *   index.php?controller=post&action=create      -> formulaire de création d'un post
+ *   index.php?controller=post&action=edit&id=N   -> modification d'un post (auteur uniquement)
  *   index.php?controller=post&action=delete      -> suppression d'un post (POST)
  *   index.php?controller=user&action=login       -> connexion
  *   index.php?controller=user&action=register    -> création de compte
@@ -32,7 +33,7 @@ date_default_timezone_set('Europe/Paris');
 // Seules ces combinaisons peuvent être appelées depuis l'URL.
 $routes = [
     'home' => ['index', 'feed'],
-    'post' => ['create', 'delete'],
+    'post' => ['create', 'edit', 'delete'],
     'user' => ['login', 'register', 'logout'],
     'admin' => ['login', 'panel', 'createUser', 'createProjet'],
 ];

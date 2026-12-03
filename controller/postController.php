@@ -83,6 +83,90 @@ class PostController extends Controller {
     }
 
     /**
+     * GET  : affiche le formulaire pré-rempli avec le post à modifier.
+     * POST : enregistre les modifications puis revient au fil d'actualité.
+     * Seul l'auteur du post peut le modifier.
+     * URL : index.php?controller=post&action=edit&id=N
+     */
+    public function edit(): void {
+        $user = $this->getUtilisateurConnecte();
+        if ($user === null) {
+            $this->redirection('index.php?controller=user&action=login');
+        }
+
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        if ($id === null || $id === false || $id <= 0) {
+            $this->erreur(400, "Identifiant de post invalide.");
+            return;
+        }
+
+        $post = $this->postDAO->findById($id);
+        if ($post === null) {
+            $this->erreur(404, "Ce post n'existe pas.");
+            return;
+        }
+
+        // Vérification côté serveur : cacher le bouton dans la vue ne suffit pas
+        if ($post->getUser()->getId() !== $user->getId()) {
+            $this->erreur(403, "Vous ne pouvez modifier que vos propres posts.");
+            return;
+        }
+
+        $erreurs = [];
+        $valeurs = [
+            'titre'       => $post->getTitre(),
+            'description' => $post->getDescription() ?? '',
+            'projet'      => (string) $post->getProjet()->getId(),
+        ];
+
+        $projetDAO = new ProjetDAO();
+        $projets   = $projetDAO->getAll();
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            if (!$this->jetonCsrfValide($_POST['csrf_token'] ?? '')) {
+                $this->erreur(403, "Requête invalide, veuillez recharger la page.");
+                return;
+            }
+
+            $valeurs['titre']       = trim((string) ($_POST['titre'] ?? ''));
+            $valeurs['description'] = trim((string) ($_POST['description'] ?? ''));
+            $valeurs['projet']      = (string) ($_POST['projet'] ?? '');
+
+            try {
+                $idProjet = filter_var($valeurs['projet'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                $projet   = $idProjet === false ? null : $projetDAO->findById($idProjet);
+                if ($projet === null) {
+                    throw new InvalidArgumentException("Veuillez choisir un projet dans la liste.");
+                }
+
+                // Les setters de Post vérifient les données (vide, longueur...)
+                $post->setTitre($valeurs['titre']);
+                $post->setDescription($valeurs['description'] !== '' ? $valeurs['description'] : null);
+                $post->setProjet($projet);
+
+                $this->postDAO->modifier($post);
+
+                $this->redirection('index.php?controller=home&action=feed');
+
+            } catch (InvalidArgumentException $e) {
+                $erreurs[] = $e->getMessage();
+            } catch (PDOException $e) {
+                error_log($e->getMessage());
+                $erreurs[] = "Une erreur est survenue lors de la modification du post.";
+            }
+        }
+
+        // Même formulaire que la création, en mode modification
+        $this->render('createPost', [
+            'erreurs' => $erreurs,
+            'valeurs' => $valeurs,
+            'projets' => $projets,
+            'idPost'  => $id,
+        ]);
+    }
+
+    /**
      * Supprime un post. Seul l'auteur du post peut le supprimer.
      * Uniquement en POST avec le jeton CSRF (un simple lien ne doit jamais supprimer quelque chose).
      * URL : index.php?controller=post&action=delete  (id du post envoyé dans le formulaire)
