@@ -1,23 +1,65 @@
 /* ==========================================================================
    Ludik & Serious - Feuille de style commune
-   Thème sombre "galactique" partagé par toutes les vues (dossier view/).
+   Thème clair et professionnel basé sur la charte graphique du logo :
+     - bleu marine  : texte "Ludik & Serious", bulle "sérieuse"
+     - turquoise    : bulle "ludique" (manette)
+     - orange       : "&", orbite et rayons du logo
    Chargée dans chaque vue avec : <link rel="stylesheet" href="../style.css">
+   Les noms de classes sont identiques à l'ancienne version : aucune vue à modifier.
    ========================================================================== */
 
-:root {
-    --primary-blue: #0B2545;
-    --accent-teal: #00B4D8;
-    --accent-mint: #16DB93;
-    --accent-orange: #F29E38;
-    --danger: #E5484D;
+/* Polices : Nunito (arrondie, proche du logo) pour les titres, Inter pour le texte */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap');
 
-    --bg-dark: #07172D;
-    --bg-card: rgba(15, 43, 75, 0.58);
-    --bg-input: rgba(7, 23, 45, 0.6);
-    --text-white: #F8FAFC;
-    --text-muted: #A8B8CC;
-    --border-soft: rgba(255, 255, 255, 0.08);
-    --border-teal: rgba(0, 180, 216, 0.18);
+:root {
+    /* Couleurs de la marque (logo) */
+    --navy-900: #16244A;
+    --navy-800: #1D2F5E;      /* bleu marine du logo */
+    --navy-600: #34497C;
+    --teal-500: #1FB5A6;      /* turquoise du logo (décoration uniquement) */
+    --teal-600: #0F8A7E;
+    --teal-700: #0B7A70;      /* turquoise foncé : texte, liens, boutons (contraste AA) */
+    --teal-800: #096A61;
+    --teal-50:  #E8F7F5;
+    --teal-100: #CDEFEB;
+    --orange-500: #F7941D;    /* orange du logo */
+    --orange-700: #B45309;    /* orange foncé pour du texte */
+    --orange-50:  #FFF4E6;
+    --orange-100: #FDE3C3;
+
+    /* États */
+    --danger:     #C62828;
+    --danger-700: #B42318;
+    --danger-50:  #FDECEC;
+    --success-700: #0B6E64;
+
+    /* Neutres */
+    --bg-page:   #F4F7FB;
+    --bg-card:   #FFFFFF;
+    --bg-input:  #FFFFFF;
+    --text-main: #1D2F5E;
+    --text-body: #3B4A66;
+    --text-muted: #5B6B85;
+    --border:    #E2E8F1;
+    --border-strong: #CBD5E3;
+
+    /* Ombres et rayons */
+    --shadow-sm: 0 1px 2px rgba(22, 36, 74, 0.06);
+    --shadow-md: 0 4px 14px rgba(22, 36, 74, 0.08);
+    --shadow-lg: 0 18px 45px rgba(22, 36, 74, 0.12);
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+
+    --font-title: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+    /* Compatibilité avec les anciens noms de variables */
+    --primary-blue: var(--navy-800);
+    --accent-teal: var(--teal-700);
+    --accent-mint: var(--teal-500);
+    --accent-orange: var(--orange-500);
+    --text-white: var(--text-main);
 }
 
 * {
@@ -31,27 +73,45 @@ html {
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: var(--bg-dark);
-    color: var(--text-white);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    background: var(--bg-page);
+    color: var(--text-body);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+    font-family: var(--font-title);
+    color: var(--text-main);
+    font-weight: 800;
 }
 
 a {
-    color: var(--accent-teal);
+    color: var(--teal-700);
 }
 
 [hidden] {
     display: none !important;
 }
 
+::selection {
+    background: var(--teal-100);
+    color: var(--navy-900);
+}
+
 /* ==========================================================================
-   BACKGROUND GALACTIQUE
+   FOND DÉCORATIF
    <div class="background"><div class="stars"></div>
    <div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orb orb-three"></div></div>
+   - .stars     : trame de points discrète
+   - .orb-one   : halo turquoise (bulle ludique)
+   - .orb-two   : halo orange
+   - .orb-three : anneau orange, rappel de l'orbite du logo
    ========================================================================== */
 
 .background {
@@ -59,32 +119,16 @@ a {
     inset: 0;
     z-index: -2;
     overflow: hidden;
-    background:
-        radial-gradient(ellipse at 20% 30%, rgba(0, 180, 216, 0.13), transparent 35%),
-        radial-gradient(ellipse at 80% 70%, rgba(22, 219, 147, 0.09), transparent 35%),
-        linear-gradient(135deg, #07172D, #0B2545 55%, #08182D);
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--bg-page) 45%, #EEF3F9 100%);
 }
 
 .stars {
     position: absolute;
-    inset: 0 0 -350px 0;   /* plus haut que l'écran : l'animation ne laisse pas de vide */
-    background-image:
-        radial-gradient(2px 2px at 10% 20%, white 50%, transparent 100%),
-        radial-gradient(1px 1px at 25% 70%, white 50%, transparent 100%),
-        radial-gradient(2px 2px at 45% 15%, white 50%, transparent 100%),
-        radial-gradient(1px 1px at 60% 45%, white 50%, transparent 100%),
-        radial-gradient(2px 2px at 75% 25%, white 50%, transparent 100%),
-        radial-gradient(1px 1px at 90% 65%, white 50%, transparent 100%),
-        radial-gradient(2px 2px at 35% 90%, white 50%, transparent 100%),
-        radial-gradient(1px 1px at 85% 85%, white 50%, transparent 100%);
-    background-size: 350px 350px;
-    opacity: 0.35;
-    animation: starsMove 90s linear infinite;
-}
-
-@keyframes starsMove {
-    from { transform: translateY(0); }
-    to   { transform: translateY(-350px); }
+    inset: 0;
+    background-image: radial-gradient(rgba(29, 47, 94, 0.09) 1px, transparent 1px);
+    background-size: 26px 26px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 70%);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 70%);
 }
 
 .orb {
@@ -94,30 +138,29 @@ a {
 }
 
 .orb-one {
-    width: 500px;
-    height: 500px;
-    top: -200px;
-    left: -150px;
-    background: radial-gradient(circle, rgba(0, 180, 216, 0.17), rgba(0, 180, 216, 0.02) 65%, transparent 75%);
+    width: 560px;
+    height: 560px;
+    top: -260px;
+    left: -180px;
+    background: radial-gradient(circle, rgba(31, 181, 166, 0.16), transparent 68%);
 }
 
 .orb-two {
-    width: 600px;
-    height: 600px;
-    bottom: -300px;
-    right: -200px;
-    background: radial-gradient(circle, rgba(22, 219, 147, 0.12), rgba(22, 219, 147, 0.02) 65%, transparent 75%);
+    width: 620px;
+    height: 620px;
+    bottom: -330px;
+    right: -220px;
+    background: radial-gradient(circle, rgba(247, 148, 29, 0.12), transparent 68%);
 }
 
 .orb-three {
-    width: 250px;
-    height: 250px;
-    top: 25%;
-    right: 10%;
-    border: 1px solid rgba(0, 180, 216, 0.12);
-    box-shadow:
-        0 0 70px rgba(0, 180, 216, 0.06),
-        inset 0 0 50px rgba(0, 180, 216, 0.04);
+    width: 340px;
+    height: 120px;
+    top: 22%;
+    right: 6%;
+    border: 2px solid rgba(247, 148, 29, 0.22);
+    border-left-color: rgba(31, 181, 166, 0.25);
+    transform: rotate(-14deg);
 }
 
 /* ==========================================================================
@@ -126,16 +169,18 @@ a {
 
 header {
     width: 100%;
-    padding: 1.5rem 8%;
+    padding: 1rem 6%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
     flex-wrap: wrap;
-    border-bottom: 1px solid var(--border-soft);
-    background: rgba(7, 23, 45, 0.55);
-    backdrop-filter: blur(15px);
-    position: relative;
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
     z-index: 10;
 }
 
@@ -143,35 +188,38 @@ header {
     display: flex;
     align-items: center;
     gap: 12px;
-    font-size: 1.4rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: var(--text-white);
+    font-family: var(--font-title);
+    font-size: 1.45rem;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+    color: var(--navy-800);
     text-decoration: none;
 }
 
+/* Icône en forme de bulle de dialogue, comme dans le logo */
 .logo-icon {
     width: 42px;
     height: 42px;
     display: flex;
     justify-content: center;
     align-items: center;
-    border-radius: 14px;
-    background: linear-gradient(135deg, var(--accent-teal), var(--accent-mint));
-    color: var(--primary-blue);
+    border-radius: 12px 12px 12px 4px;
+    background: linear-gradient(145deg, var(--teal-500), var(--teal-600));
+    color: #FFFFFF;
     font-size: 1.3rem;
-    font-weight: 800;
-    box-shadow: 0 0 25px rgba(0, 180, 216, 0.2);
+    font-weight: 900;
+    box-shadow: 4px 4px 0 var(--navy-800);
 }
 
+/* Le "&" en orange, comme dans le logo */
 .logo span {
-    color: var(--accent-teal);
+    color: var(--orange-500);
 }
 
 .header-actions {
     display: flex;
     align-items: center;
-    gap: 0.8rem;
+    gap: 0.7rem;
     flex-wrap: wrap;
 }
 
@@ -182,10 +230,11 @@ header {
 .welcome {
     color: var(--text-muted);
     font-size: 0.9rem;
+    margin-right: 0.3rem;
 }
 
 .welcome strong {
-    color: var(--text-white);
+    color: var(--navy-800);
 }
 
 /* ==========================================================================
@@ -196,114 +245,134 @@ header {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    padding: 0.9rem 1.6rem;
-    font-family: inherit;
+    gap: 10px;
+    padding: 0.8rem 1.5rem;
+    font-family: var(--font-body);
     font-size: 0.95rem;
     font-weight: 600;
+    line-height: 1.2;
     text-decoration: none;
     border: 1px solid transparent;
-    border-radius: 50px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+                box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .btn:focus-visible {
-    outline: 2px solid var(--accent-teal);
-    outline-offset: 3px;
+    outline: 3px solid rgba(31, 181, 166, 0.45);
+    outline-offset: 2px;
 }
 
 .btn-primary {
-    color: var(--primary-blue);
-    background: linear-gradient(135deg, var(--accent-mint), #56EAB5);
-    border-color: rgba(22, 219, 147, 0.5);
-    box-shadow: 0 5px 25px rgba(22, 219, 147, 0.15);
+    color: #FFFFFF;
+    background: var(--teal-700);
+    border-color: var(--teal-700);
+    box-shadow: 0 2px 6px rgba(11, 122, 112, 0.25);
 }
 
 .btn-primary:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 35px rgba(22, 219, 147, 0.3);
-    background: #56EAB5;
+    background: var(--teal-800);
+    border-color: var(--teal-800);
+    box-shadow: 0 6px 16px rgba(11, 122, 112, 0.3);
+    transform: translateY(-1px);
 }
 
 .btn:disabled,
 .btn:disabled:hover {
-    opacity: 0.45;
+    opacity: 0.5;
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
 }
 
 .btn-secondary {
-    color: var(--text-white);
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.15);
+    color: var(--navy-800);
+    background: #FFFFFF;
+    border-color: var(--border-strong);
 }
 
 .btn-secondary:hover {
-    background: rgba(0, 180, 216, 0.12);
-    border-color: var(--accent-teal);
-    transform: translateY(-3px);
+    color: var(--teal-700);
+    border-color: var(--teal-700);
+    background: var(--teal-50);
 }
 
 .btn-danger {
-    color: #FFB7BE;
-    background: rgba(229, 72, 77, 0.08);
-    border-color: rgba(229, 72, 77, 0.35);
-    padding: 0.55rem 1.1rem;
+    color: var(--danger-700);
+    background: #FFFFFF;
+    border-color: #F2B8B5;
+    padding: 0.5rem 1rem;
     font-size: 0.85rem;
 }
 
 .btn-danger:hover {
-    color: white;
+    color: #FFFFFF;
     background: var(--danger);
     border-color: var(--danger);
 }
 
+.btn-edit {
+    color: var(--teal-700);
+    background: #FFFFFF;
+    border-color: var(--teal-100);
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+}
+
+.btn-edit:hover {
+    color: #FFFFFF;
+    background: var(--teal-700);
+    border-color: var(--teal-700);
+}
+
 .btn-small {
-    padding: 0.65rem 1.2rem;
-    font-size: 0.88rem;
+    padding: 0.6rem 1.1rem;
+    font-size: 0.875rem;
 }
 
 .btn-block {
     width: 100%;
     margin-top: 0.5rem;
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
 }
 
 .btn-arrow {
-    font-size: 1.2rem;
-    transition: transform 0.3s ease;
+    font-size: 1.1rem;
+    transition: transform 0.2s ease;
 }
 
 .btn:hover .btn-arrow {
-    transform: translateX(5px);
+    transform: translateX(4px);
 }
 
 /* Boutons qui ouvrent / ferment un formulaire (panneau admin) */
 .btn-toggle {
     flex: 1 1 220px;
-    color: var(--text-white);
+    color: var(--navy-800);
     background: var(--bg-card);
-    border-color: var(--border-teal);
-    border-radius: 18px;
+    border-color: var(--border);
+    border-radius: var(--radius-md);
     padding: 1.1rem 1.4rem;
-    backdrop-filter: blur(15px);
+    box-shadow: var(--shadow-sm);
 }
 
 .btn-toggle:hover {
-    border-color: var(--accent-teal);
-    transform: translateY(-3px);
+    border-color: var(--teal-500);
+    box-shadow: var(--shadow-md);
 }
 
 .btn-toggle[aria-expanded="true"] {
-    color: var(--primary-blue);
-    background: linear-gradient(135deg, var(--accent-teal), var(--accent-mint));
-    border-color: transparent;
-    box-shadow: 0 8px 30px rgba(0, 180, 216, 0.25);
+    color: #FFFFFF;
+    background: var(--navy-800);
+    border-color: var(--navy-800);
+    box-shadow: var(--shadow-md);
 }
 
 .toggle-icon {
     font-size: 1.1rem;
+    color: var(--orange-500);
 }
 
 /* ==========================================================================
@@ -313,9 +382,9 @@ header {
 main {
     flex: 1;
     width: 100%;
-    max-width: 1050px;
+    max-width: 1000px;
     margin: 0 auto;
-    padding: 4.5rem 2rem;
+    padding: 3.5rem 2rem 4.5rem;
     position: relative;
     z-index: 2;
 }
@@ -325,77 +394,76 @@ main.centered {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 3.5rem 1.5rem;
+    padding: 3rem 1.5rem;
 }
 
 .page-intro {
-    margin-bottom: 3rem;
+    margin-bottom: 2.5rem;
 }
 
 .hero-label {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 0.65rem 1.2rem;
-    border-radius: 50px;
-    background: rgba(0, 180, 216, 0.08);
-    border: 1px solid rgba(0, 180, 216, 0.22);
-    color: #83DFF0;
+    gap: 8px;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: var(--teal-50);
+    border: 1px solid var(--teal-100);
+    color: var(--teal-700);
     font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 1.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.2rem;
 }
 
 .hero-label.orange {
-    background: rgba(242, 158, 56, 0.09);
-    border-color: rgba(242, 158, 56, 0.25);
-    color: #F5BB70;
+    background: var(--orange-50);
+    border-color: var(--orange-100);
+    color: var(--orange-700);
 }
 
 .label-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--accent-mint);
-    box-shadow: 0 0 12px var(--accent-mint);
+    background: var(--teal-500);
 }
 
 .hero-label.orange .label-dot {
-    background: var(--accent-orange);
-    box-shadow: 0 0 12px var(--accent-orange);
+    background: var(--orange-500);
 }
 
 .page-intro h1 {
-    font-size: clamp(2.3rem, 5vw, 3.8rem);
-    letter-spacing: -1.5px;
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    letter-spacing: -0.5px;
     line-height: 1.15;
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
 }
 
 /* Mot mis en valeur dans un titre : <h1>Découvrez nos <span>publications.</span></h1> */
 .gradient-text,
 .page-intro h1 span {
-    background: linear-gradient(90deg, var(--accent-teal), #80E6E2, var(--accent-mint));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--teal-700);
 }
 
 .page-intro p {
     color: var(--text-muted);
     font-size: 1.05rem;
-    line-height: 1.8;
-    max-width: 650px;
+    line-height: 1.7;
+    max-width: 640px;
 }
 
+/* Trait tricolore : turquoise, bleu marine, orange */
 .decorative-line {
-    width: 60px;
-    height: 3px;
-    border-radius: 50px;
-    background: linear-gradient(90deg, var(--accent-teal), var(--accent-mint), var(--accent-orange));
-    margin-top: 1.7rem;
+    width: 64px;
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(90deg,
+        var(--teal-500) 0 40%,
+        var(--navy-800) 40% 70%,
+        var(--orange-500) 70% 100%);
+    margin-top: 1.4rem;
 }
 
 /* ==========================================================================
@@ -411,54 +479,51 @@ main.hero {
 }
 
 .hero-content {
-    max-width: 900px;
+    max-width: 860px;
     text-align: center;
 }
 
 .hero .hero-label {
-    padding: 0.7rem 1.3rem;
-    font-size: 0.8rem;
-    margin-bottom: 2.5rem;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.78rem;
+    margin-bottom: 2rem;
 }
 
 .hero .decorative-line {
-    width: 65px;
-    margin: 0 auto 2.5rem;
+    width: 72px;
+    margin: 0 auto 2.2rem;
 }
 
 .hero h1 {
-    font-size: clamp(2.7rem, 6vw, 5rem);
-    letter-spacing: -2px;
-    line-height: 1.1;
-    font-weight: 750;
-    margin-bottom: 1.8rem;
+    font-size: clamp(2.5rem, 6vw, 4.4rem);
+    letter-spacing: -1px;
+    line-height: 1.08;
+    font-weight: 900;
+    margin-bottom: 1.5rem;
 }
 
 .hero h1 span {
     display: block;
-    background: linear-gradient(90deg, var(--accent-teal), #80E6E2, var(--accent-mint));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--teal-700);
 }
 
 .hero-description {
-    max-width: 650px;
-    margin: 0 auto 2.7rem;
+    max-width: 640px;
+    margin: 0 auto 2.4rem;
     color: var(--text-muted);
     font-size: 1.1rem;
-    line-height: 1.9;
+    line-height: 1.8;
 }
 
 .hero-actions {
     display: flex;
     justify-content: center;
-    gap: 1rem;
+    gap: 0.9rem;
     flex-wrap: wrap;
 }
 
 .hero-actions .btn {
-    padding: 1.1rem 2.2rem;
+    padding: 1rem 2rem;
     font-size: 1rem;
 }
 
@@ -466,12 +531,13 @@ main.hero {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 30px;
+    gap: 28px;
     flex-wrap: wrap;
-    margin-top: 5rem;
-    color: rgba(255, 255, 255, 0.45);
+    margin-top: 4.5rem;
+    color: var(--text-muted);
     font-size: 0.78rem;
-    letter-spacing: 1.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
@@ -483,10 +549,14 @@ main.hero {
 
 .hero-bottom span::before {
     content: '';
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    background: var(--accent-teal);
+    background: var(--teal-500);
+}
+
+.hero-bottom span:nth-child(even)::before {
+    background: var(--orange-500);
 }
 
 /* ==========================================================================
@@ -495,14 +565,15 @@ main.hero {
 
 .alert-error,
 .error {
-    padding: 0.9rem 1.2rem;
+    padding: 0.8rem 1rem;
     margin-bottom: 1rem;
-    border-radius: 14px;
-    background: rgba(220, 53, 69, 0.12);
-    border: 1px solid rgba(220, 53, 69, 0.3);
-    color: #FFB7BE;
+    border-radius: var(--radius-sm);
+    background: var(--danger-50);
+    border: 1px solid #F6C7C4;
+    border-left: 4px solid var(--danger);
+    color: var(--danger-700);
     font-size: 0.9rem;
-    line-height: 1.6;
+    line-height: 1.55;
 }
 
 .alert-error {
@@ -510,13 +581,14 @@ main.hero {
 }
 
 .success {
-    padding: 0.9rem 1.2rem;
+    padding: 0.8rem 1rem;
     margin-bottom: 2rem;
-    border-radius: 14px;
-    background: rgba(22, 219, 147, 0.1);
-    border: 1px solid rgba(22, 219, 147, 0.3);
-    color: #9FF3D2;
-    line-height: 1.6;
+    border-radius: var(--radius-sm);
+    background: var(--teal-50);
+    border: 1px solid var(--teal-100);
+    border-left: 4px solid var(--teal-500);
+    color: var(--success-700);
+    line-height: 1.55;
 }
 
 /* ==========================================================================
@@ -526,60 +598,69 @@ main.hero {
 .posts-list {
     display: flex;
     flex-direction: column;
-    gap: 1.4rem;
+    gap: 1.25rem;
 }
 
 .post-card {
     position: relative;
-    padding: 2rem 2.2rem;
+    padding: 1.8rem 2rem;
     background: var(--bg-card);
-    border: 1px solid rgba(0, 180, 216, 0.15);
-    border-left: 4px solid var(--accent-teal);
-    border-radius: 22px;
-    backdrop-filter: blur(15px);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
-    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* Liseré turquoise / orange à gauche de chaque carte */
+.post-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: linear-gradient(180deg, var(--teal-500), var(--orange-500));
 }
 
 .post-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(0, 180, 216, 0.4);
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+    transform: translateY(-2px);
+    border-color: var(--teal-100);
+    box-shadow: var(--shadow-md);
 }
 
 .post-project {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 0.5rem 0.9rem;
-    border-radius: 50px;
-    background: rgba(22, 219, 147, 0.08);
-    border: 1px solid rgba(22, 219, 147, 0.2);
-    color: var(--accent-mint);
+    gap: 6px;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: var(--orange-50);
+    border: 1px solid var(--orange-100);
+    color: var(--orange-700);
     font-size: 0.75rem;
-    font-weight: 600;
-    margin-bottom: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
 }
 
 .post-card h2 {
-    color: var(--text-white);
-    font-size: 1.55rem;
-    line-height: 1.4;
-    margin-bottom: 1rem;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    margin-bottom: 0.6rem;
     overflow-wrap: anywhere;
 }
 
 .post-description {
-    color: var(--text-muted);
+    color: var(--text-body);
     font-size: 0.98rem;
-    line-height: 1.8;
+    line-height: 1.7;
     overflow-wrap: anywhere;
 }
 
 .post-divider {
     height: 1px;
-    background: var(--border-soft);
-    margin: 1.5rem 0 1.2rem;
+    background: var(--border);
+    margin: 1.3rem 0 1rem;
 }
 
 .post-meta {
@@ -588,15 +669,15 @@ main.hero {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
-    color: rgba(255, 255, 255, 0.5);
-    font-size: 0.83rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
 }
 
 .post-author {
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #C8D7E8;
+    color: var(--navy-800);
     font-weight: 600;
 }
 
@@ -607,21 +688,21 @@ main.hero {
     justify-content: center;
     align-items: center;
     border-radius: 50%;
-    background: linear-gradient(135deg, rgba(0, 180, 216, 0.25), rgba(22, 219, 147, 0.2));
-    border: 1px solid rgba(0, 180, 216, 0.2);
-    color: var(--accent-teal);
-    font-weight: 700;
+    background: var(--navy-800);
+    color: #FFFFFF;
+    font-family: var(--font-title);
+    font-weight: 800;
 }
 
 .post-date {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
 }
 
 /* Boutons Modifier / Supprimer d'un post, côte à côte à droite */
 .post-actions {
-    margin-top: 1.2rem;
+    margin-top: 1.1rem;
     display: flex;
     justify-content: flex-end;
     align-items: center;
@@ -632,48 +713,33 @@ main.hero {
     margin: 0;
 }
 
-.btn-edit {
-    color: #9BE7F5;
-    background: rgba(0, 180, 216, 0.08);
-    border-color: rgba(0, 180, 216, 0.35);
-    padding: 0.55rem 1.1rem;
-    font-size: 0.85rem;
-}
-
-.btn-edit:hover {
-    color: white;
-    background: rgba(0, 180, 216, 0.8);
-    border-color: rgba(0, 180, 216, 0.8);
-}
-
 /* Aucun post */
 
 .empty-state {
-    padding: 4rem 2rem;
+    padding: 3.5rem 2rem;
     text-align: center;
-    background: rgba(15, 43, 75, 0.5);
-    border: 1px solid rgba(0, 180, 216, 0.15);
-    border-radius: 25px;
-    backdrop-filter: blur(15px);
+    background: var(--bg-card);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
 }
 
 .empty-icon {
-    width: 80px;
-    height: 80px;
+    width: 72px;
+    height: 72px;
     display: flex;
     justify-content: center;
     align-items: center;
-    margin: 0 auto 1.5rem;
-    border-radius: 25px;
-    background: rgba(0, 180, 216, 0.1);
-    border: 1px solid rgba(0, 180, 216, 0.2);
-    font-size: 2rem;
-    color: var(--accent-teal);
+    margin: 0 auto 1.3rem;
+    border-radius: 20px 20px 20px 6px;
+    background: var(--teal-50);
+    border: 1px solid var(--teal-100);
+    font-size: 1.9rem;
+    color: var(--teal-700);
 }
 
 .empty-state h2 {
-    font-size: 1.5rem;
-    margin-bottom: 0.8rem;
+    font-size: 1.4rem;
+    margin-bottom: 0.6rem;
 }
 
 .empty-state p {
@@ -682,7 +748,7 @@ main.hero {
 }
 
 .empty-action {
-    margin-top: 1.8rem;
+    margin-top: 1.6rem;
 }
 
 /* ==========================================================================
@@ -693,57 +759,71 @@ main.hero {
 .panel-card {
     width: 100%;
     background: var(--bg-card);
-    border: 1px solid var(--border-teal);
-    border-radius: 28px;
-    backdrop-filter: blur(20px);
-    box-shadow:
-        0 25px 80px rgba(0, 0, 0, 0.25),
-        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
 }
 
 .auth-card {
+    position: relative;
     max-width: 460px;
-    padding: 3rem 2.5rem;
+    padding: 2.75rem 2.5rem 2.5rem;
+    overflow: hidden;
+}
+
+/* Bandeau tricolore en haut des cartes de connexion / formulaire */
+.auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg,
+        var(--teal-500) 0 45%,
+        var(--navy-800) 45% 75%,
+        var(--orange-500) 75% 100%);
 }
 
 .panel-card {
-    padding: 2.5rem;
+    padding: 2.25rem;
     margin-top: 1.5rem;
 }
 
+/* Icône en forme de bulle de dialogue, comme le logo */
 .card-icon {
-    width: 72px;
-    height: 72px;
-    margin: 0 auto 1.5rem;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1.3rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 22px;
-    font-size: 2rem;
-    color: var(--accent-teal);
-    background: linear-gradient(135deg, rgba(0, 180, 216, 0.15), rgba(22, 219, 147, 0.08));
-    border: 1px solid rgba(0, 180, 216, 0.2);
-    box-shadow: 0 0 45px rgba(0, 180, 216, 0.08);
+    border-radius: 18px 18px 18px 5px;
+    font-size: 1.8rem;
+    color: #FFFFFF;
+    background: linear-gradient(145deg, var(--teal-500), var(--teal-700));
+    box-shadow: 0 8px 20px rgba(11, 122, 112, 0.25);
 }
 
 .card-icon.orange {
-    color: var(--accent-orange);
-    background: linear-gradient(135deg, rgba(242, 158, 56, 0.15), rgba(242, 158, 56, 0.05));
-    border-color: rgba(242, 158, 56, 0.25);
+    color: #FFFFFF;
+    background: linear-gradient(145deg, var(--navy-600), var(--navy-900));
+    border-radius: 18px 18px 5px 18px;
+    box-shadow: 0 8px 20px rgba(22, 36, 74, 0.25), inset 0 -3px 0 var(--orange-500);
 }
 
 .auth-card h1,
 .panel-card h2 {
     text-align: center;
-    font-size: 1.9rem;
-    letter-spacing: -0.5px;
-    margin-bottom: 0.4rem;
+    font-size: 1.75rem;
+    letter-spacing: -0.3px;
+    margin-bottom: 0.35rem;
 }
 
 .panel-card h2 {
     text-align: left;
-    font-size: 1.45rem;
-    margin-bottom: 1.5rem;
+    font-size: 1.35rem;
+    margin-bottom: 1.4rem;
 }
 
 .subtitle {
@@ -753,46 +833,57 @@ main.hero {
 }
 
 .auth-card .decorative-line {
-    margin: 1.4rem auto 1.8rem;
+    margin: 1.2rem auto 1.6rem;
 }
 
 .form-group {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.15rem;
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 0.5rem;
-    color: #C8D7E8;
+    margin-bottom: 0.4rem;
+    color: var(--navy-800);
     font-weight: 600;
-    font-size: 0.88rem;
+    font-size: 0.875rem;
 }
 
 .form-group input,
 .form-group textarea,
 .form-group select {
     width: 100%;
-    padding: 0.85rem 1rem;
-    font-family: inherit;
+    padding: 0.75rem 0.9rem;
+    font-family: var(--font-body);
     font-size: 1rem;
-    color: var(--text-white);
+    color: var(--navy-900);
     background: var(--bg-input);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 14px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-group input:hover,
+.form-group textarea:hover,
+.form-group select:hover {
+    border-color: #AEBBD0;
 }
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-    color: rgba(168, 184, 204, 0.55);
+    color: #8A97AD;
 }
 
 .form-group input:focus,
 .form-group textarea:focus,
 .form-group select:focus {
     outline: none;
-    border-color: var(--accent-teal);
-    box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.18);
+    border-color: var(--teal-600);
+    box-shadow: 0 0 0 3px rgba(31, 181, 166, 0.2);
+}
+
+.form-group select:disabled {
+    background: var(--bg-page);
+    cursor: not-allowed;
 }
 
 .form-group textarea {
@@ -801,24 +892,25 @@ main.hero {
 }
 
 .form-group select option {
-    color: var(--text-white);
-    background: var(--primary-blue);
+    color: var(--navy-900);
+    background: #FFFFFF;
 }
 
 .back-link {
     text-align: center;
-    margin-top: 1.6rem;
+    margin-top: 1.5rem;
     color: var(--text-muted);
-    font-size: 0.88rem;
+    font-size: 0.875rem;
     line-height: 1.8;
 }
 
 .back-link strong {
-    color: var(--text-white);
+    color: var(--navy-800);
 }
 
 .back-link a {
-    color: var(--accent-teal);
+    color: var(--teal-700);
+    font-weight: 600;
     text-decoration: none;
 }
 
@@ -844,11 +936,11 @@ footer {
     position: relative;
     z-index: 2;
     text-align: center;
-    padding: 1.5rem;
-    color: rgba(255, 255, 255, 0.4);
-    font-size: 0.8rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    background: rgba(7, 23, 45, 0.4);
+    padding: 1.4rem;
+    color: #C9D3E3;
+    font-size: 0.82rem;
+    background: var(--navy-900);
+    border-top: 3px solid var(--orange-500);
 }
 
 /* ==========================================================================
@@ -857,7 +949,8 @@ footer {
 
 @media (max-width: 650px) {
     header {
-        padding: 1.2rem 5%;
+        position: relative;
+        padding: 1rem 5%;
         justify-content: center;
     }
 
@@ -866,35 +959,27 @@ footer {
     }
 
     .logo {
-        font-size: 1.1rem;
-        gap: 8px;
+        font-size: 1.2rem;
+        gap: 9px;
     }
 
     .logo-icon {
         width: 36px;
         height: 36px;
-        border-radius: 12px;
+        font-size: 1.1rem;
+        box-shadow: 3px 3px 0 var(--navy-800);
     }
 
     main {
-        padding: 3rem 5%;
-    }
-
-    .page-intro h1 {
-        letter-spacing: -1px;
+        padding: 2.5rem 5% 3.5rem;
     }
 
     main.hero {
-        padding: 4rem 6%;
-    }
-
-    .hero h1 {
-        letter-spacing: -1px;
+        padding: 3.5rem 6%;
     }
 
     .hero .hero-label {
-        font-size: 0.65rem;
-        letter-spacing: 1px;
+        font-size: 0.68rem;
     }
 
     .hero-description {
@@ -903,22 +988,21 @@ footer {
 
     .hero-actions .btn {
         width: 100%;
-        padding: 1rem 1.4rem;
     }
 
     .hero-bottom {
-        gap: 15px;
-        margin-top: 4rem;
-        font-size: 0.68rem;
+        gap: 14px;
+        margin-top: 3.5rem;
+        font-size: 0.7rem;
     }
 
     .post-card {
-        padding: 1.5rem;
-        border-radius: 18px;
+        padding: 1.4rem 1.3rem 1.4rem 1.5rem;
+        border-radius: var(--radius-md);
     }
 
     .post-card h2 {
-        font-size: 1.3rem;
+        font-size: 1.25rem;
     }
 
     .post-meta {
@@ -928,22 +1012,22 @@ footer {
 
     .auth-card,
     .panel-card {
-        padding: 2.2rem 1.4rem;
-        border-radius: 22px;
+        padding: 2.2rem 1.4rem 1.6rem;
+        border-radius: var(--radius-md);
     }
 
     .orb-one {
-        width: 300px;
-        height: 300px;
+        width: 320px;
+        height: 320px;
     }
 
     .orb-two {
-        width: 350px;
-        height: 350px;
+        width: 360px;
+        height: 360px;
     }
 
     .orb-three {
-        right: -150px;
+        display: none;
     }
 }
 
