@@ -21,3 +21,6 @@ INSERT INTO `user` (nom, prenom, email, mdp, role)
 VALUES ('Dupont', 'Jean', 'jean.dupont@ludik-serious.fr',
         '$2y$10$ACIoM.bCc89uGSdTHx.re.Sktv8kFh6oi6l2nWD5TbvvYQlKMT02q',
         'Utilisateur');
+
+-- insertion du projet "sans projet" pour les post sans projet
+INSERT INTO projet (titre) VALUES ('Sans projet');
